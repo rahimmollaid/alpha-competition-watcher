@@ -1,1 +1,148 @@
-{"competitions":[{"announcement_code":null,"announcement_url":null,"name":"Pieverse","per_person":18,"periods":[{"end":"2026-11-27T13:00:00Z","label":"Period 1","start":"2026-11-20T13:00:00Z"},{"end":"2026-12-04T13:00:00Z","label":"Period 2","start":"2026-11-27T13:00:00Z"}],"pool":36000,"status":"active","symbol":"PIEVERSE","top_n":2000},{"announcement_code":null,"announcement_url":"https://www.binance.com/en/square/post/11-27-2026-binance-wallet-and-alpha-launch-concrete-trading-competition-with-834-000-ct-in-rewards-392749321782756","name":"Concrete","per_person":417,"periods":[{"end":"2026-12-04T13:00:00Z","label":"Period 1","start":"2026-11-27T13:00:00Z"},{"end":"2026-12-11T13:00:00Z","label":"Period 2","start":"2026-12-04T13:00:00Z"}],"pool":834000,"status":"active","symbol":"CT","top_n":2000},{"announcement_code":null,"announcement_url":null,"name":"RIVER","per_person":84,"periods":[{"end":"2026-12-01T13:00:00Z","label":"Period 1","start":"2026-11-24T13:00:00Z"},{"end":"2026-12-08T13:00:00Z","label":"Period 2","start":"2026-12-01T13:00:00Z"}],"pool":168000,"status":"active","symbol":"RIVER","top_n":2000},{"announcement_code":null,"announcement_url":null,"name":"Doppler Finance","per_person":3847,"periods":[{"end":"2026-12-09T13:00:00Z","label":"Period 1","start":"2026-12-02T13:00:00Z"},{"end":"2026-12-16T13:00:00Z","label":"Period 2","start":"2026-12-09T13:00:00Z"}],"pool":7694000,"status":"active","symbol":"XDP","top_n":2000}],"source":"Binance official announcements (checked hourly by GitHub Actions)","updated_at":"2026-12-03T10:42:00Z"}
+{
+  "competitions": [
+    {
+      "announcement_code": null,
+      "announcement_url": null,
+      "name": "Pieverse",
+      "per_person": 18,
+      "periods": [
+        {
+          "end": "2026-11-27T13:00:00Z",
+          "label": "Period 1",
+          "start": "2026-11-20T13:00:00Z"
+        },
+        {
+          "end": "2026-12-04T13:00:00Z",
+          "label": "Period 2",
+          "start": "2026-11-27T13:00:00Z"
+        }
+      ],
+      "pool": 36000,
+      "status": "active",
+      "symbol": "PIEVERSE",
+      "top_n": 2000
+    },
+    {
+      "announcement_code": null,
+      "announcement_url": "https://www.binance.com/en/square/post/11-27-2026-binance-wallet-and-alpha-launch-concrete-trading-competition-with-834-000-ct-in-rewards-392749321782756",
+      "name": "Concrete",
+      "per_person": 417,
+      "periods": [
+        {
+          "end": "2026-12-04T13:00:00Z",
+          "label": "Period 1",
+          "start": "2026-11-27T13:00:00Z"
+        },
+        {
+          "end": "2026-12-11T13:00:00Z",
+          "label": "Period 2",
+          "start": "2026-12-04T13:00:00Z"
+        }
+      ],
+      "pool": 834000,
+      "status": "active",
+      "symbol": "CT",
+      "top_n": 2000
+    },
+    {
+      "announcement_code": null,
+      "announcement_url": null,
+      "name": "RIVER",
+      "per_person": 84,
+      "periods": [
+        {
+          "end": "2026-12-01T13:00:00Z",
+          "label": "Period 1",
+          "start": "2026-11-24T13:00:00Z"
+        },
+        {
+          "end": "2026-12-08T13:00:00Z",
+          "label": "Period 2",
+          "start": "2026-12-01T13:00:00Z"
+        }
+      ],
+      "pool": 168000,
+      "status": "active",
+      "symbol": "RIVER",
+      "top_n": 2000
+    },
+    {
+      "announcement_code": null,
+      "announcement_url": null,
+      "name": "Doppler Finance",
+      "per_person": 3847,
+      "periods": [
+        {
+          "end": "2026-12-09T13:00:00Z",
+          "label": "Period 1",
+          "start": "2026-12-02T13:00:00Z"
+        },
+        {
+          "end": "2026-12-16T13:00:00Z",
+          "label": "Period 2",
+          "start": "2026-12-09T13:00:00Z"
+        }
+      ],
+      "pool": 7694000,
+      "status": "active",
+      "symbol": "XDP",
+      "top_n": 2000
+    }
+  ],
+  "source": "Binance official announcements (checked hourly by GitHub Actions)",
+  "updated_at": "2026-12-03T10:42:00Z",
+  "history": [
+    {
+      "symbol": "LAB",
+      "name": "LAB",
+      "period": "Period 2",
+      "end": "2026-11-26T13:00:00Z",
+      "pool": 2570000,
+      "per_person": 1285,
+      "top_n": 2000,
+      "estimated_cutoff": null,
+      "cutoff_as_of": null,
+      "cutoff_method": null,
+      "source": "verified-backfill"
+    },
+    {
+      "symbol": "COLLECT",
+      "name": "Collect on Fanable",
+      "period": "Period 1",
+      "end": "2026-11-20T13:00:00Z",
+      "pool": 4000000,
+      "per_person": 2000,
+      "top_n": 2000,
+      "estimated_cutoff": null,
+      "cutoff_as_of": null,
+      "cutoff_method": null,
+      "source": "verified-backfill"
+    },
+    {
+      "symbol": "AXIS",
+      "name": "Axis Robotics",
+      "period": "Period 2",
+      "end": "2026-11-09T13:00:00Z",
+      "pool": 386000,
+      "per_person": 193,
+      "top_n": 2000,
+      "estimated_cutoff": null,
+      "cutoff_as_of": null,
+      "cutoff_method": null,
+      "source": "verified-backfill"
+    },
+    {
+      "symbol": "ON",
+      "name": "Orochi Network",
+      "period": "Period 2",
+      "end": "2026-11-05T13:00:00Z",
+      "pool": 840000,
+      "per_person": 420,
+      "top_n": 2000,
+      "estimated_cutoff": 160507,
+      "cutoff_as_of": "2026-11-05",
+      "cutoff_method": "Alpha Daily Report (Binance Square), last published 5 Nov 2026 - morning snapshot on final day, NOT the final cutoff",
+      "source": "verified-backfill"
+    }
+  ]
+}
