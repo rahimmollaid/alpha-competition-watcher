@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alpha কম্পিটিশন ট্র্যাকার — Binance Alpha</title>
+<meta name="description" content="Binance Alpha ট্রেডিং কম্পিটিশনের লাইভ ভলিউম, আনুমানিক কাটঅফ ও যোগ্যতা যাচাই — সম্পূর্ণ ফ্রি, GitHub Pages।">
+<script src="https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1>Alpha কম্পিটিশন ট্র্যাকার</h1>
+  <p class="sub">Binance Alpha ট্রেডিং কম্পিটিশন — লাইভ ভলিউম, আনুমানিক কাটঅফ ও যোগ্যতা যাচাই</p>
+  <div class="statusbar">
+    <span class="badge snap" id="snapBadge">স্ন্যাপশট লোড হচ্ছে…</span>
+    <span class="badge live" id="liveBadge">লাইভ: বন্ধ</span>
+  </div>
+  <p class="fresh" id="freshLine"></p>
+</header>
+
+<main>
+  <section class="card how">
+    <h2>কাটঅফ কীভাবে হিসাব হয়?</h2>
+    <p>আনুমানিক কাটঅফ = (পিরিয়ড শুরু থেকে এখন পর্যন্ত Binance Alpha-র মোট ভলিউম × ০.৫) ÷ বিজয়ীর সংখ্যা।
+    Alpha-র ভলিউম Binance-এর নিজের অফিসিয়াল Alpha API থেকে নেওয়া হয় — কোনো লগইন বা কী লাগে না।
+    এটা <strong>ঊর্ধ্বসীমার আনুমানিক হিসাব</strong> — আসল কাটঅফ শুধু লগইন করা Binance অ্যাপের ভেতরে দেখা যায়, কোথাও প্রকাশ করা হয় না।</p>
+    <p><strong>লাইভ কাটঅফ:</strong> Binance-এর লিডারবোর্ড ঘণ্টায় একবার আপডেট হয়, তাই ঘণ্টার মাঝখানে আপনি অন্ধ। এই পেজ শেষ আপডেটের কাটঅফকে অ্যাঙ্কর ধরে তারপর থেকে ১ মিনিটের klines দিয়ে ভলিউম যোগ করে কাটঅফ মিনিটে মিনিটে দেখায় — "Binance দেখায় ১৫:০০ পর্যন্ত, আমরা দেখাই ১৫:৫৯ পর্যন্ত"। সবচেয়ে নির্ভুল অ্যাঙ্কর হয় Binance অ্যাপের আসল সংখ্যাটা নিচের বাক্সে লিখলে।</p>
+    <p class="small">যোগ্য ভলিউম = শুধু Binance Wallet (Keyless) বা Binance Alpha-র ভেতরে কেনা। Spot কেনা, বেচা, ব্রিজ করা টোকেন আর Alpha-দিয়ে-Alpha কেনা গোনায় ধরে না। ইভেন্ট পেজে আগে Join চাপতে হয় — Join-এর আগের কেনা বাদ যায়।</p>
+  </section>
+
+  <section>
+    <h2>চলমান কম্পিটিশন</h2>
+    <div id="activeList"><p class="muted">লোড হচ্ছে…</p></div>
+  </section>
+
+  <section class="card chartsec">
+    <h2>লাইভ ট্রেডিং চার্ট</h2>
+    <div class="tokrow">
+      <div class="tokfield"><label for="chartToken">টোকেন</label><select id="chartToken"></select></div>
+      <div class="tokfield"><label for="chartOther">অন্য Alpha টোকেন</label><input id="chartOther" list="tokenDatalist" placeholder="সিম্বল লিখুন (যেমন: B2)"><datalist id="tokenDatalist"></datalist></div>
+      <button id="chartOtherBtn" type="button">দেখুন</button>
+    </div>
+    <div class="ivrow" id="ivRow">
+      <button type="button" data-iv="1m">1m</button>
+      <button type="button" data-iv="5m" class="active">5m</button>
+      <button type="button" data-iv="15m">15m</button>
+      <button type="button" data-iv="1h">1h</button>
+    </div>
+    <div id="mainChart"></div>
+    <p class="small" id="chartStatus">চার্ট লোড হচ্ছে…</p>
+    <p class="small">Binance-এর নিজের Alpha klines ডেটা দিয়ে আঁকা ক্যান্ডেলস্টিক + ভলিউম চার্ট — Binance-এর অফিসিয়াল এমবেড করা Alpha চার্ট নেই, তাই নিজের ডেটা দিয়ে আঁকাই সঠিক পথ। প্রতি ৬০ সেকেন্ডে আপডেট হয়। চার্ট আর লাইভ কাটঅফ একই klines ডেটা ব্যবহার করে, তাই দুটো কখনো মেলে না এমন হবে না।</p>
+  </section>
+
+  <section class="card">
+    <h2>আমার ভলিউম যাচাই করুন</h2>
+    <label for="compSelect">কম্পিটিশন বাছুন</label>
+    <select id="compSelect"></select>
+    <label for="myVol">আপনার মোট কেনার ভলিউম (USD)</label>
+    <input id="myVol" type="number" min="0" step="any" inputmode="decimal" placeholder="যেমন: 300000">
+    <p class="small">Binance অ্যাপের লিডারবোর্ডে আপনার ভলিউমের একক মিলিয়ে লিখুন — এই হিসাব USD ধরে চলে। কাটঅফ আনুমানিক (ঊর্ধ্বসীমা), তাই আসল সিদ্ধান্ত অ্যাপের আসল সংখ্যা দেখে নিন।</p>
+    <div id="eligResult" class="elig idle">কম্পিটিশন বেছে ভলিউম লিখলেই ফলাফল দেখাবে।</div>
+  </section>
+
+  <section>
+    <h2>শেষ হওয়া কম্পিটিশন — History (শেষ ১০টা)</h2>
+    <p class="small">নতুনটা সবার উপরে। ১০টা পেরোলে সবচেয়ে পুরোনোটা নিজে নিজে বাদ পড়ে।</p>
+    <div id="historyList"><p class="muted">লোড হচ্ছে…</p></div>
+  </section>
+</main>
+
+<footer>
+  <h2>সত্যি কথা (সীমা)</h2>
+  <ul>
+    <li><strong>কাটঅফ আনুমানিক:</strong> Binance Alpha API-র klines থেকে পিরিয়ডের মোট ভলিউম যোগ করে হিসাব করা ঊর্ধ্বসীমা (২৪ ঘণ্টার ভলিউম × দিন দিয়ে গুণ নয় — শেষ দিনের ভলিউম বেশি থাকলে ওই পদ্ধতি বাড়িয়ে দেখাত)। আসল কাটঅফ শুধু Binance অ্যাপেই আছে — Binance প্রতিযোগিতার লিডারবোর্ডের কোনো পাবলিক এন্ডপয়েন্ট দেয় না।</li>
+    <li><strong>লাইভ কাটঅফও আনুমানিক:</strong> ঘণ্টার মাঝখানের বৃদ্ধি ১ মিনিটের klines থেকে যোগ করা হয়; অ্যাঙ্কর আপনি না লিখলে সেটাও আনুমানিক। দিনের মাল্টিপ্লায়ার (যেমন CT Day 7 = 1.0x) জানা থাকলে হিসেবে ধরা হয়, না থাকলে মাল্টিপ্লায়ার-ছাড়া হিসাব দেখানো হয়।</li>
+    <li><strong>কেনার ভাগ ০.৫ ধরা:</strong> Binance-এর klines-এ taker-buy ভলিউম মোট ভলিউমের সমান আসে, তাই আসল কেনা/বেচার ভাগ জানা যায় না — অর্ধেক কেনা ধরে নেওয়া হয়েছে।</li>
+    <li><strong>চার্ট:</strong> Binance-এর অফিসিয়াল এমবেড করা Alpha চার্ট নেই — এই চার্ট Binance-এর নিজের klines ডেটা দিয়ে আঁকা (TradingView Lightweight Charts লাইব্রেরি, MIT)।</li>
+    <li><strong>GitHub-এর ৫ মিনিটের চক্র নিশ্চিত নয়:</strong> নতুন পাবলিক রিপোতে GitHub-এর শিডিউলার প্রথম রান দিতে ~৯ ঘণ্টা পর্যন্ত দেরি করতে পারে, আর সব ৫-মিনিটের স্লট চলে না। একবার চালু হলে কেউ না ছুঁলেও চলতে থাকে।</li>
+    <li><strong>লাইভ দাম/ভলিউম:</strong> ব্রাউজার থেকে প্রতি ৬০ সেকেন্ডে Binance Alpha API থেকে নেওয়া হয় — এটা GitHub-এর ডেটা নয়। পেজ বন্ধ থাকলে লাইভ আপডেট হয় না, খুললেই নতুন ডেটা আসে।</li>
+    <li>এই পেজ Binance-এ লগইন করে না; কোনো পাসওয়ার্ড, OTP বা API কী লাগে না।</li>
+  </ul>
+  <p class="small">ডেটা: <a href="competitions.json">competitions.json</a> · সোর্স: <a href="https://github.com/rahimmollaid/alpha-competition-watcher">GitHub রিপো</a></p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

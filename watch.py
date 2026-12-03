@@ -13,9 +13,11 @@ page. The workflow commits competitions.json only when something actually
 changed.
 
 It also tracks an ESTIMATED leaderboard cutoff for every active period.
-The volume source is CoinMarketCap's market-pairs data: the 24h volume of
-the token's Binance Alpha pairs only (the venue whose buys count for the
-competition), using exactly the same formula as the public tracker page:
+The volume source is Binance's own Alpha API: the ticker's 24h quoteVolume
+is the Alpha venue's own volume (the venue whose buys count for the
+competition), and 1h/1m klines give the exact volume since any hour, so the
+cutoff is tracked minute-by-minute between Binance's hourly leaderboard
+updates, using exactly the same formula as the tracker page:
 
     elapsed_days   = max(0.05, (now - period start) / 86400)
     est_buy_volume = alpha_vol24h_usd * elapsed_days * 0.5
@@ -36,10 +38,14 @@ Why Binance Alpha volume, not DexScreener: DexScreener only lists tiny
 Uniswap pools and misses the PancakeSwap Infinity pool that carries ~99%
 of on-chain volume, and on-chain volume itself is a small fraction of
 Alpha-internal volume (CT: ~$1.1M/day on-chain vs ~$190M/day on Alpha,
-verified 2026-12-03). CMC's Binance Alpha pair volume is the only public
-series that measures the Alpha venue itself. Fallbacks, in order:
-GeckoTerminal on-chain DEX volume (all pools incl. Infinity), then
-DexScreener summed pairs. If all fail, the cutoff is left null so the page
+verified 2026-12-03). The Alpha API ticker reports the venue's own volume
+directly (CMC's Binance Alpha pair volume is the same number one step
+removed -- it is kept as the first fallback). Klines give the exact volume
+since any hour, so the round total is summed from 1h klines, not
+extrapolated from today's 24h volume. Fallbacks, in order: CoinMarketCap
+Binance Alpha pairs, GeckoTerminal on-chain DEX volume (all pools incl.
+Infinity), then DexScreener summed pairs. If all fail, the cutoff is left
+null so the page
 shows "পাওয়া যায়নি" instead of a made-up number. Nothing here scrapes
 Binance Square or logs in to Binance. What the watcher never does: no
 Binance login, no password/OTP, no scraping of Binance Square, no invented
@@ -100,10 +106,35 @@ CMC_PAIRS_URL = ("https://api.coinmarketcap.com/data-api/v3/cryptocurrency/"
                  "market-pairs/latest?slug={slug}&start=1&limit=100&category=spot"
                  "&centerType=all&sort=cmc_rank_advanced")
 GECKO_TOKEN_URL = "https://api.geckoterminal.com/api/v2/networks/{chain}/tokens/{address}"
+# --- Binance's own official Alpha API (primary volume source, no key) ---
+# Verified live 2026-12-03: ticker quoteVolume for CT (ALPHA_1228USDT) was
+# $191.7M/24h, matching CMC's $190.7M/day -- CMC gets it from Binance, so
+# we fetch it direct now. The ticker's quoteVolume IS the Alpha venue's
+# 24h volume (the venue whose buys count). Klines give per-hour / per-minute
+# volume for the trend and the exact round total. NOTE: klines' taker-buy
+# fields equal total volume, so no buy/sell split is claimed from them; the
+# 0.5 buy share stays an assumption. There is NO public endpoint for the
+# competition leaderboard / cutoff -- the cutoff stays an estimate.
+ALPHA_LIST_URL = ("https://www.binance.com/bapi/defi/v1/public/wallet-direct/"
+                  "buw/wallet/cex/alpha/all/token/list")
+ALPHA_TICKER_URL = ("https://www.binance.com/bapi/defi/v1/public/alpha-trade/"
+                    "ticker?symbol={symbol}")
+ALPHA_KLINES_URL = ("https://www.binance.com/bapi/defi/v1/public/alpha-trade/"
+                    "klines?symbol={symbol}&interval={interval}&limit={limit}")
+# alphaId per symbol, verified 2026-12-03 from the token list (fallback if
+# the list lookup fails; watch.py also resolves + remembers alpha_id per
+# competition from the live list).
+ALPHA_IDS = {
+    "CT": "ALPHA_1228",
+    "RIVER": "ALPHA_381",
+    "PIEVERSE": "ALPHA_469",
+    "XDP": "ALPHA_1214",
+}
+_ALPHA_LIST_CACHE = None
 CMC_HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; alpha-competition-watcher/1.0)"}
-CUTOFF_METHOD = ("CoinMarketCap Binance Alpha 24h volume x elapsed days x 0.5 "
-                 "(buy share) / top_n; UPPER-BOUND estimate from public data, "
-                 "NOT the official Binance cutoff")
+CUTOFF_METHOD = ("Binance Alpha API volume (1h klines summed from period start) "
+                 "x 0.5 (buy share) / top_n; UPPER-BOUND estimate from public "
+                 "data, NOT the official Binance cutoff (CoinMarketCap fallback)")
 HISTORY_LIMIT = 10
 
 
@@ -344,28 +375,224 @@ def ensure_token_address(comp):
               file=sys.stderr)
     return addr
 
+def _f(v):
+    try:
+        return float(v) if v is not None else None
+    except (TypeError, ValueError):
+        return None
+
+
+def _i(v):
+    try:
+        return int(v) if v is not None else None
+    except (TypeError, ValueError):
+        return None
+
+
+def binance_alpha_token_list():
+    """Full Alpha token list, cached for the run (688 tokens, 2026-12-03)."""
+    global _ALPHA_LIST_CACHE
+    if _ALPHA_LIST_CACHE is not None:
+        return _ALPHA_LIST_CACHE
+    try:
+        req = urllib.request.Request(ALPHA_LIST_URL, headers={"User-Agent": HEADERS["User-Agent"]})
+        with urllib.request.urlopen(req, timeout=25) as r:
+            data = json.loads(r.read().decode("utf-8", "replace"))
+        items = data.get("data") or []
+        _ALPHA_LIST_CACHE = items if isinstance(items, list) else []
+    except Exception as e:
+        print(f"Binance Alpha token list failed: {e}", file=sys.stderr)
+        _ALPHA_LIST_CACHE = []
+    return _ALPHA_LIST_CACHE
+
+
+def resolve_alpha_id(comp):
+    """alphaId (e.g. ALPHA_1228 for CT) for a competition, resolving + remembering it."""
+    aid = comp.get("alpha_id") or ALPHA_IDS.get(comp["symbol"])
+    if aid:
+        comp["alpha_id"] = aid
+        return aid
+    addr = (comp.get("token_address") or TOKEN_ADDRESSES.get(comp["symbol"]) or "").lower()
+    tokens = binance_alpha_token_list()
+    if addr:
+        for t in tokens:
+            if (t.get("contractAddress") or "").lower() == addr:
+                comp["alpha_id"] = t.get("alphaId")
+                return comp["alpha_id"]
+    for t in tokens:
+        if (t.get("symbol") or "").upper() == comp["symbol"].upper():
+            comp["alpha_id"] = t.get("alphaId")
+            return comp["alpha_id"]
+    print(f"no alphaId found for {comp['symbol']}", file=sys.stderr)
+    return None
+
+
+def _binance_alpha_get(url):
+    """(data, code) from a Binance Alpha public endpoint, or (None, None)."""
+    try:
+        req = urllib.request.Request(
+            url, headers={"User-Agent": HEADERS["User-Agent"]})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            d = json.loads(r.read().decode("utf-8", "replace"))
+        return d.get("data"), d.get("code")
+    except Exception as e:
+        print(f"Binance Alpha request failed: {e}", file=sys.stderr)
+        return None, None
+
+
+def binance_alpha_ticker(alpha_id):
+    """(quoteVolume24h_usd, lastPrice, trades24h, priceChangePct, quote) or None.
+
+    The ticker's quoteVolume is the Binance Alpha venue's own 24h volume.
+    Verified 2026-12-03: CT (ALPHA_1228USDT) quoteVolume $191.7M/day,
+    lastPrice $0.1401, ~4.77M trades. CORS is open
+    (access-control-allow-origin: *), so the browser calls the same
+    endpoint directly.
+    Quote asset: most Alpha pairs are USDT, but some (e.g. XDP on Base,
+    ALPHA_1214) trade only against USDC -- the USDT ticker returns
+    code -1121 "Invalid symbol" for them, so USDC is tried next.
+    """
+    for quote in ("USDT", "USDC"):
+        d, code = _binance_alpha_get(
+            ALPHA_TICKER_URL.format(symbol=alpha_id + quote))
+        if not d:
+            continue
+        qv = _f(d.get("quoteVolume"))
+        if qv and qv > 0:
+            return qv, _f(d.get("lastPrice")), _i(d.get("count")), _f(d.get("priceChangePercent")), quote
+    print(f"Binance Alpha ticker failed for {alpha_id}", file=sys.stderr)
+    return None
+
+
+def binance_alpha_klines(alpha_id, interval="1h", limit=24):
+    """[[closeTime_ms, quoteVolume], ...] for the trend, or None.
+
+    Kline fields (Binance format): [openTime, open, high, low, close,
+    volume, closeTime, quoteVolume, trades, takerBuyBase, takerBuyQuote, ...].
+    The taker-buy fields equal total volume here, so no buy/sell split is
+    derived from klines -- the 0.5 buy share stays an assumption.
+    Quote asset: USDT first, USDC fallback (see binance_alpha_ticker).
+    Verified 2026-12-03 ~14:00 Dhaka (CT, 1m klines): last 60m
+    $1,270,137.20, last 30m $708,106.24, last 15m $355,607.11, last 5m
+    $112,242.67 (cutoff +$28.06 / +$88.90 / +$177.03 / +$317.53 at top 2000).
+    """
+    for quote in ("USDT", "USDC"):
+        rows, code = _binance_alpha_get(
+            ALPHA_KLINES_URL.format(symbol=alpha_id + quote, interval=interval, limit=limit))
+        if not rows:
+            continue
+        out = []
+        for row in rows:
+            try:
+                out.append([int(row[6]), round(float(row[7]), 2)])
+            except (TypeError, ValueError, IndexError):
+                continue
+        if out:
+            return out
+    print(f"Binance Alpha klines failed for {alpha_id}", file=sys.stderr)
+    return None
+
+
+def binance_alpha_round_volume(alpha_id, start_dt, now_dt):
+    """Total Alpha quote volume from period start to now (USD), or None.
+
+    Sums 1h klines from the period start to the last completed hour, plus
+    1m klines for the current partial hour -- the exact cumulative volume,
+    not an extrapolation from today's 24h volume.
+    """
+    start_ms = int(start_dt.timestamp() * 1000)
+    now_ms = int(now_dt.timestamp() * 1000)
+    hours = int((now_ms - start_ms) // 3600000) + 1
+    rows = binance_alpha_klines(alpha_id, "1h", min(max(hours, 1), 1000))
+    if not rows:
+        return None
+    total = 0.0
+    last_hour_close = None
+    for close_ms, qv in rows:
+        if close_ms < start_ms or close_ms > now_ms:
+            continue
+        total += qv
+        last_hour_close = close_ms
+    mins = binance_alpha_klines(alpha_id, "1m", 60)
+    if mins:
+        for close_ms, qv in mins:
+            if last_hour_close is None:
+                if close_ms >= start_ms:
+                    total += qv
+            elif close_ms > last_hour_close:
+                total += qv
+    return total if total > 0 else None
+
+
 def estimate_cutoff(comp, period, now_dt):
     """(estimated cutoff USD, meta dict) for one active period, or (None, None).
 
-    Primary source: CoinMarketCap's Binance Alpha 24h volume -- the only
-    public series that measures the Alpha venue itself. DexScreener is NOT
-    used as primary any more: it only lists tiny Uniswap pools and misses
-    the PancakeSwap Infinity pool carrying ~99% of on-chain volume, and
-    on-chain volume itself is a small fraction of Alpha-internal volume
-    (CT: ~$1.1M/day on-chain vs ~$190M/day on Alpha, verified 2026-12-03).
+    Primary source: Binance's own Alpha API. The round's Alpha volume is
+    summed from 1h klines (period start -> last completed hour) plus 1m
+    klines for the current partial hour -- the exact cumulative volume, not
+    an extrapolation from today's 24h volume. The ticker's 24h quoteVolume
+    is kept as a cross-check and as the fallback when klines fail.
+    DexScreener is NOT used as primary: it only lists tiny Uniswap pools
+    and misses the PancakeSwap Infinity pool carrying ~99% of on-chain
+    volume, and on-chain volume itself is a small fraction of Alpha-internal
+    volume (CT: ~$1.1M/day on-chain vs ~$190M/day on Alpha, verified
+    2026-12-03).
 
     Formula (same shape as the tracker page):
-        est_buy_volume = alpha_vol24h_usd * elapsed_days * 0.5
+        est_buy_volume = round_alpha_volume_usd * 0.5
         est_cutoff     = est_buy_volume / top_n
-    0.5 is the buy share (CMC reports no buy/sell split; Alpha volume is
-    roughly half buys, farmers buy then sell). Today's 24h volume is
-    usually higher than the round's early days, so this is an UPPER BOUND,
-    not the real cutoff. Fallbacks: GeckoTerminal on-chain volume, then
-    DexScreener summed pairs.
+    0.5 is the buy share (neither Binance klines nor CMC report a real
+    buy/sell split -- klines' taker-buy fields equal total volume; Alpha
+    volume is roughly half buys, farmers buy then sell). This is an UPPER
+    BOUND, not the real cutoff. Fallbacks, in order: Binance ticker x
+    elapsed days, CoinMarketCap Binance Alpha pairs, GeckoTerminal on-chain
+    volume, then DexScreener summed pairs.
     """
     start = parse_iso(period["start"])
     elapsed = max(0.05, (now_dt - start).total_seconds() / 86400.0)
     top_n = comp.get("top_n") or 2000
+    # Primary: Binance Alpha API -- exact round volume from klines.
+    alpha_id = resolve_alpha_id(comp)
+    if alpha_id:
+        round_vol = binance_alpha_round_volume(alpha_id, start, now_dt)
+        if round_vol is not None and round_vol > 0:
+            tick = binance_alpha_ticker(alpha_id)
+            meta = {
+                "alpha_vol24h_usd": round(tick[0], 2) if tick else None,
+                "cmc_vol24h_usd": None,
+                "est_buy_volume_usd": round(round_vol * 0.5, 2),
+                "cutoff_source": "binance-alpha-api",
+                "round_alpha_volume_usd": round(round_vol, 2),
+                "alpha_price_usd": tick[1] if tick else None,
+                "alpha_trades24h": tick[2] if tick else None,
+                "alpha_price_change24h_pct": tick[3] if tick else None,
+                "alpha_quote": tick[4] if tick else None,
+            }
+            kl = binance_alpha_klines(alpha_id, "1h", 24)
+            if kl:
+                meta["hourly_vol"] = kl[-24:]
+            return round(round_vol * 0.5 / top_n, 2), meta
+        # Ticker x elapsed days as the second step before CMC.
+        tick = binance_alpha_ticker(alpha_id)
+        if tick:
+            alpha_vol = tick[0]
+            est_buy = alpha_vol * elapsed * 0.5
+            meta = {
+                "alpha_vol24h_usd": round(alpha_vol, 2),
+                "cmc_vol24h_usd": None,
+                "est_buy_volume_usd": round(est_buy, 2),
+                "cutoff_source": "binance-alpha-api-ticker",
+                "alpha_price_usd": tick[1],
+                "alpha_trades24h": tick[2],
+                "alpha_price_change24h_pct": tick[3],
+                "alpha_quote": tick[4],
+            }
+            kl = binance_alpha_klines(alpha_id, "1h", 24)
+            if kl:
+                meta["hourly_vol"] = kl[-24:]
+            return round(est_buy / top_n, 2), meta
+        print(f"Binance Alpha API empty for {alpha_id}; falling back to CMC",
+              file=sys.stderr)
     slug = resolve_cmc_slug(comp)
     if slug:
         res = cmc_alpha_volume(slug)
@@ -472,6 +699,11 @@ def main():
                         p["cmc_vol24h_usd"] = meta.get("cmc_vol24h_usd")
                         p["est_buy_volume_usd"] = meta.get("est_buy_volume_usd")
                         p["cutoff_source"] = meta.get("cutoff_source")
+                        for _k in ("round_alpha_volume_usd", "alpha_price_usd",
+                                   "alpha_trades24h", "alpha_price_change24h_pct",
+                                   "alpha_quote", "hourly_vol"):
+                            if meta.get(_k) is not None:
+                                p[_k] = meta[_k]
                     print(f"cutoff {c['symbol']} {p['label']}: ${est:,.2f} "
                           f"(source {meta.get('cutoff_source') if meta else '?'}, "
                           f"alpha24h ${meta.get('alpha_vol24h_usd') if meta else None})")
@@ -503,7 +735,7 @@ def main():
     data["history"] = history[:HISTORY_LIMIT]
     comps.sort(key=lambda c: c["periods"][0]["start"] if c.get("periods") else "9999")
     data["updated_at"] = now
-    data["source"] = "Binance official announcements (checked hourly by GitHub Actions)"
+    data["source"] = "Binance official announcements (checked every 5 minutes by GitHub Actions)"
     data["competitions"] = comps
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
