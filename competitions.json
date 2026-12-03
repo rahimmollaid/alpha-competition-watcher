@@ -9,40 +9,27 @@
         {
           "end": "2026-11-27T13:00:00Z",
           "label": "Period 1",
-          "start": "2026-11-20T13:00:00Z"
+          "start": "2026-11-20T13:00:00Z",
+          "in_history": true
         },
         {
           "end": "2026-12-04T13:00:00Z",
           "label": "Period 2",
-          "start": "2026-11-27T13:00:00Z"
+          "start": "2026-11-27T13:00:00Z",
+          "last_estimated_cutoff": 31648.98,
+          "cutoff_as_of": "2026-12-03T07:15:37Z",
+          "cutoff_method": "CoinMarketCap Binance Alpha 24h volume x elapsed days x 0.5 (buy share) / top_n; UPPER-BOUND estimate from public data, NOT the official Binance cutoff",
+          "alpha_vol24h_usd": 21975230.49,
+          "cmc_vol24h_usd": 146530935.52,
+          "est_buy_volume_usd": 63297953.24,
+          "cutoff_source": "cmc-binance-alpha"
         }
       ],
       "pool": 36000,
       "status": "active",
       "symbol": "PIEVERSE",
-      "top_n": 2000
-    },
-    {
-      "announcement_code": null,
-      "announcement_url": "https://www.binance.com/en/square/post/11-27-2026-binance-wallet-and-alpha-launch-concrete-trading-competition-with-834-000-ct-in-rewards-392749321782756",
-      "name": "Concrete",
-      "per_person": 417,
-      "periods": [
-        {
-          "end": "2026-12-04T13:00:00Z",
-          "label": "Period 1",
-          "start": "2026-11-27T13:00:00Z"
-        },
-        {
-          "end": "2026-12-11T13:00:00Z",
-          "label": "Period 2",
-          "start": "2026-12-04T13:00:00Z"
-        }
-      ],
-      "pool": 834000,
-      "status": "active",
-      "symbol": "CT",
-      "top_n": 2000
+      "top_n": 2000,
+      "cmc_slug": "pieverse"
     },
     {
       "announcement_code": null,
@@ -53,18 +40,57 @@
         {
           "end": "2026-12-01T13:00:00Z",
           "label": "Period 1",
-          "start": "2026-11-24T13:00:00Z"
+          "start": "2026-11-24T13:00:00Z",
+          "in_history": true
         },
         {
           "end": "2026-12-08T13:00:00Z",
           "label": "Period 2",
-          "start": "2026-12-01T13:00:00Z"
+          "start": "2026-12-01T13:00:00Z",
+          "last_estimated_cutoff": 28598.93,
+          "cutoff_as_of": "2026-12-03T07:15:37Z",
+          "cutoff_method": "CoinMarketCap Binance Alpha 24h volume x elapsed days x 0.5 (buy share) / top_n; UPPER-BOUND estimate from public data, NOT the official Binance cutoff",
+          "alpha_vol24h_usd": 64966366.05,
+          "cmc_vol24h_usd": 93954263.67,
+          "est_buy_volume_usd": 57197864.88,
+          "cutoff_source": "cmc-binance-alpha"
         }
       ],
       "pool": 168000,
       "status": "active",
       "symbol": "RIVER",
-      "top_n": 2000
+      "top_n": 2000,
+      "cmc_slug": "river"
+    },
+    {
+      "announcement_code": null,
+      "announcement_url": "https://www.binance.com/en/square/post/11-27-2026-binance-wallet-and-alpha-launch-concrete-trading-competition-with-834-000-ct-in-rewards-392749321782756",
+      "name": "Concrete",
+      "per_person": 417,
+      "periods": [
+        {
+          "end": "2026-12-04T13:00:00Z",
+          "label": "Period 1",
+          "start": "2026-11-27T13:00:00Z",
+          "last_estimated_cutoff": 275230.85,
+          "cutoff_as_of": "2026-12-03T07:15:37Z",
+          "cutoff_method": "CoinMarketCap Binance Alpha 24h volume x elapsed days x 0.5 (buy share) / top_n; UPPER-BOUND estimate from public data, NOT the official Binance cutoff",
+          "alpha_vol24h_usd": 191104486.98,
+          "cmc_vol24h_usd": 327696131.74,
+          "est_buy_volume_usd": 550461706.71,
+          "cutoff_source": "cmc-binance-alpha"
+        },
+        {
+          "end": "2026-12-11T13:00:00Z",
+          "label": "Period 2",
+          "start": "2026-12-04T13:00:00Z"
+        }
+      ],
+      "pool": 834000,
+      "status": "active",
+      "symbol": "CT",
+      "top_n": 2000,
+      "cmc_slug": "concrete"
     },
     {
       "announcement_code": null,
@@ -75,7 +101,14 @@
         {
           "end": "2026-12-09T13:00:00Z",
           "label": "Period 1",
-          "start": "2026-12-02T13:00:00Z"
+          "start": "2026-12-02T13:00:00Z",
+          "last_estimated_cutoff": 397.77,
+          "cutoff_as_of": "2026-12-03T07:15:37Z",
+          "cutoff_method": "CoinMarketCap Binance Alpha 24h volume x elapsed days x 0.5 (buy share) / top_n; UPPER-BOUND estimate from public data, NOT the official Binance cutoff",
+          "alpha_vol24h_usd": 2091204.96,
+          "cmc_vol24h_usd": 13108351.87,
+          "est_buy_volume_usd": 795541.89,
+          "cutoff_source": "cmc-binance-alpha"
         },
         {
           "end": "2026-12-16T13:00:00Z",
@@ -86,11 +119,12 @@
       "pool": 7694000,
       "status": "active",
       "symbol": "XDP",
-      "top_n": 2000
+      "top_n": 2000,
+      "cmc_slug": "doppler-finance"
     }
   ],
   "source": "Binance official announcements (checked hourly by GitHub Actions)",
-  "updated_at": "2026-12-03T05:55:21Z",
+  "updated_at": "2026-12-03T07:15:37Z",
   "history": [
     {
       "symbol": "KII",

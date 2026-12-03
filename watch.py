@@ -12,29 +12,38 @@ live competitions AND the history from it; no history lives only in the
 page. The workflow commits competitions.json only when something actually
 changed.
 
-It also tracks an ESTIMATED leaderboard cutoff for every active period,
-computed from public on-chain market data (DexScreener 24h DEX volume),
-using exactly the same formula as the public tracker page:
+It also tracks an ESTIMATED leaderboard cutoff for every active period.
+The volume source is CoinMarketCap's market-pairs data: the 24h volume of
+the token's Binance Alpha pairs only (the venue whose buys count for the
+competition), using exactly the same formula as the public tracker page:
 
     elapsed_days   = max(0.05, (now - period start) / 86400)
-    buy_share      = buys24h / (buys24h + sells24h)   (0.5 if no trades)
-    est_buy_volume = dex_vol24h_usd * elapsed_days * buy_share
+    est_buy_volume = alpha_vol24h_usd * elapsed_days * 0.5
     est_cutoff     = est_buy_volume / top_n
 
-This is an UPPER-BOUND ESTIMATE, not Binance's real cutoff: the real final
-cutoff exists only inside the logged-in Binance app and is never published
-anywhere. When a period ends, its last estimated cutoff (the final one
-computed while the period was still active) is moved into the "history"
-array (newest first, capped at 10). Periods that ended before cutoff
-tracking existed get no auto history entry -- those rounds were verified by
-hand and backfilled into the history array instead.
+0.5 is the buy share: CMC reports no buy/sell split, and Alpha volume is
+roughly half buys (farmers buy then sell), so half of Alpha volume is
+treated as buys. Because today's 24h volume is usually higher than the
+round's early days, this is an UPPER-BOUND ESTIMATE, not Binance's real
+cutoff: the real final cutoff exists only inside the logged-in Binance app
+and is never published anywhere. When a period ends, its last estimated
+cutoff (the final one computed while the period was still active) is moved
+into the "history" array (newest first, capped at 10). Periods that ended
+before cutoff tracking existed get no auto history entry -- those rounds
+were verified by hand and backfilled into the history array instead.
 
-If market data is unavailable for a token, its cutoff is left null so the
-page shows "পাওয়া যায়নি" instead of a made-up number. Nothing here
-scrapes Binance Square or logs in to Binance. What the watcher never does:
-no Binance login, no password/OTP, no scraping of Binance Square, no
-invented numbers -- missing data stays null so the page shows
-"পাওয়া যায়নি".
+Why Binance Alpha volume, not DexScreener: DexScreener only lists tiny
+Uniswap pools and misses the PancakeSwap Infinity pool that carries ~99%
+of on-chain volume, and on-chain volume itself is a small fraction of
+Alpha-internal volume (CT: ~$1.1M/day on-chain vs ~$190M/day on Alpha,
+verified 2026-12-03). CMC's Binance Alpha pair volume is the only public
+series that measures the Alpha venue itself. Fallbacks, in order:
+GeckoTerminal on-chain DEX volume (all pools incl. Infinity), then
+DexScreener summed pairs. If all fail, the cutoff is left null so the page
+shows "পাওয়া যায়নি" instead of a made-up number. Nothing here scrapes
+Binance Square or logs in to Binance. What the watcher never does: no
+Binance login, no password/OTP, no scraping of Binance Square, no invented
+numbers -- missing data stays null so the page shows "পাওয়া যায়নি".
 
 Only the standard library is used, so no dependencies need installing.
 """
@@ -72,8 +81,29 @@ TOKEN_ADDRESSES = {
     "RIVER": "0xdA7AD9dea9397cffdDAE2F8a052B82f1484252B3",
     "XDP": "0x07b3D902783c3C12b077508c3B5c00113d1291D0",
 }
-CUTOFF_METHOD = ("DexScreener 24h DEX volume x elapsed days x buy share / top_n; "
-                 "estimate from public on-chain data, NOT the official Binance cutoff")
+# CoinMarketCap slugs (for the Binance Alpha volume lookup) and chains
+# (for the GeckoTerminal on-chain fallback). New tokens are resolved by
+# guessing the slug from the announcement name and verifying the symbol.
+CMC_SLUGS = {
+    "CT": "concrete",
+    "RIVER": "river",
+    "PIEVERSE": "pieverse",
+    "XDP": "doppler-finance",
+}
+TOKEN_CHAINS = {
+    "CT": "bsc",
+    "RIVER": "bsc",
+    "PIEVERSE": "bsc",
+    "XDP": "base",
+}
+CMC_PAIRS_URL = ("https://api.coinmarketcap.com/data-api/v3/cryptocurrency/"
+                 "market-pairs/latest?slug={slug}&start=1&limit=100&category=spot"
+                 "&centerType=all&sort=cmc_rank_advanced")
+GECKO_TOKEN_URL = "https://api.geckoterminal.com/api/v2/networks/{chain}/tokens/{address}"
+CMC_HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; alpha-competition-watcher/1.0)"}
+CUTOFF_METHOD = ("CoinMarketCap Binance Alpha 24h volume x elapsed days x 0.5 "
+                 "(buy share) / top_n; UPPER-BOUND estimate from public data, "
+                 "NOT the official Binance cutoff")
 HISTORY_LIMIT = 10
 
 
@@ -208,6 +238,68 @@ def dex_token_stats(address):
     sells = sum(((p.get("txns") or {}).get("h24") or {}).get("sells") or 0 for p in pairs)
     return vol, buys, sells
 
+def cmc_alpha_volume(slug):
+    """(alpha_vol24h_usd, total_vol24h_usd, symbol) from CoinMarketCap, or None.
+
+    Sums `volumeUsd` over the token's market pairs; the Alpha figure sums
+    only pairs whose exchangeSlug is 'binance-alpha' -- the venue whose
+    buys count for the competition. CMC's public web data API needs no key.
+    Verified 2026-12-03: CT totals $327.9M/day, of which Binance Alpha
+    $190.7M (58%); the rest is other exchanges and does NOT count.
+    """
+    try:
+        req = urllib.request.Request(CMC_PAIRS_URL.format(slug=slug), headers=CMC_HEADERS)
+        with urllib.request.urlopen(req, timeout=20) as r:
+            data = json.loads(r.read().decode("utf-8", "replace"))
+    except Exception as e:
+        print(f"CMC pairs lookup failed for {slug}: {e}", file=sys.stderr)
+        return None
+    d = data.get("data") or {}
+    pairs = d.get("marketPairs") or []
+    if not pairs:
+        return None
+    alpha = sum((p.get("volumeUsd") or 0) for p in pairs
+                if (p.get("exchangeSlug") or "") == "binance-alpha")
+    total = sum((p.get("volumeUsd") or 0) for p in pairs)
+    if alpha <= 0:
+        return None
+    return alpha, total, (d.get("symbol") or "")
+
+def gecko_token_stats(chain, address):
+    """(vol24h_usd, buys24h, sells24h) from GeckoTerminal, or None.
+
+    Fallback when CMC has no Binance Alpha pair: GeckoTerminal indexes all
+    DEX pools including PancakeSwap Infinity, which DexScreener misses.
+    """
+    try:
+        req = urllib.request.Request(
+            GECKO_TOKEN_URL.format(chain=chain, address=address),
+            headers={"User-Agent": DEX_HEADERS["User-Agent"]})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            data = json.loads(r.read().decode("utf-8", "replace"))
+    except Exception as e:
+        print(f"GeckoTerminal lookup failed for {address}: {e}", file=sys.stderr)
+        return None
+    attr = (data.get("data") or {}).get("attributes") or {}
+    vol = ((attr.get("volume_usd") or {}).get("h24"))
+    if vol is None:
+        return None
+    txns = (attr.get("transactions") or {}).get("h24") or {}
+    return float(vol), int(txns.get("buys") or 0), int(txns.get("sells") or 0)
+
+def resolve_cmc_slug(comp):
+    """CoinMarketCap slug for a token, verifying the symbol matches.
+
+    Known slugs first, then the slug remembered on the competition, then a
+    guess from the announcement name (verified against CMC's symbol).
+    Returns the slug or None.
+    """
+    slug = comp.get("cmc_slug") or CMC_SLUGS.get(comp["symbol"])
+    if slug:
+        return slug
+    guess = re.sub(r"[^a-z0-9]+", "-", (comp.get("name") or "").lower()).strip("-")
+    return guess or None
+
 def resolve_token_address(symbol):
     """Find a token's BNB Chain contract address via DexScreener search.
 
@@ -253,24 +345,71 @@ def ensure_token_address(comp):
     return addr
 
 def estimate_cutoff(comp, period, now_dt):
-    """Estimated cutoff in USD for one active period, or None if data is missing.
+    """(estimated cutoff USD, meta dict) for one active period, or (None, None).
 
-    Same formula as the tracker page: DexScreener 24h DEX volume x elapsed
-    days in the period x buy-transaction share, divided by the winner count.
+    Primary source: CoinMarketCap's Binance Alpha 24h volume -- the only
+    public series that measures the Alpha venue itself. DexScreener is NOT
+    used as primary any more: it only lists tiny Uniswap pools and misses
+    the PancakeSwap Infinity pool carrying ~99% of on-chain volume, and
+    on-chain volume itself is a small fraction of Alpha-internal volume
+    (CT: ~$1.1M/day on-chain vs ~$190M/day on Alpha, verified 2026-12-03).
+
+    Formula (same shape as the tracker page):
+        est_buy_volume = alpha_vol24h_usd * elapsed_days * 0.5
+        est_cutoff     = est_buy_volume / top_n
+    0.5 is the buy share (CMC reports no buy/sell split; Alpha volume is
+    roughly half buys, farmers buy then sell). Today's 24h volume is
+    usually higher than the round's early days, so this is an UPPER BOUND,
+    not the real cutoff. Fallbacks: GeckoTerminal on-chain volume, then
+    DexScreener summed pairs.
     """
-    addr = ensure_token_address(comp)
-    if not addr:
-        return None
-    stats = dex_token_stats(addr)
-    if stats is None:
-        return None
-    vol, buys, sells = stats
     start = parse_iso(period["start"])
     elapsed = max(0.05, (now_dt - start).total_seconds() / 86400.0)
-    total_txns = buys + sells
-    buy_share = (buys / total_txns) if total_txns else 0.5
     top_n = comp.get("top_n") or 2000
-    return round(vol * elapsed * buy_share / top_n, 2)
+    slug = resolve_cmc_slug(comp)
+    if slug:
+        res = cmc_alpha_volume(slug)
+        if res:
+            alpha_vol, cmc_vol, sym = res
+            if not sym or sym.upper() == comp["symbol"].upper():
+                comp["cmc_slug"] = slug
+                est_buy = alpha_vol * elapsed * 0.5
+                return round(est_buy / top_n, 2), {
+                    "alpha_vol24h_usd": round(alpha_vol, 2),
+                    "cmc_vol24h_usd": round(cmc_vol, 2),
+                    "est_buy_volume_usd": round(est_buy, 2),
+                    "cutoff_source": "cmc-binance-alpha",
+                }
+            print(f"CMC slug {slug} is {sym}, not {comp['symbol']}; ignoring",
+                  file=sys.stderr)
+    addr = ensure_token_address(comp)
+    if addr:
+        chain = TOKEN_CHAINS.get(comp["symbol"], "bsc")
+        g = gecko_token_stats(chain, addr)
+        if g:
+            vol, buys, sells = g
+            total_txns = buys + sells
+            buy_share = (buys / total_txns) if total_txns else 0.5
+            est_buy = vol * elapsed * buy_share
+            return round(est_buy / top_n, 2), {
+                "alpha_vol24h_usd": None,
+                "cmc_vol24h_usd": None,
+                "est_buy_volume_usd": round(est_buy, 2),
+                "cutoff_source": "geckoterminal-dex",
+            }
+        stats = dex_token_stats(addr)
+        if stats:
+            vol, buys, sells = stats
+            total_txns = buys + sells
+            buy_share = (buys / total_txns) if total_txns else 0.5
+            est_buy = vol * elapsed * buy_share
+            return round(est_buy / top_n, 2), {
+                "alpha_vol24h_usd": None,
+                "cmc_vol24h_usd": None,
+                "est_buy_volume_usd": round(est_buy, 2),
+                "cutoff_source": "dexscreener",
+            }
+    return None, None
 
 def main():
     try:
@@ -323,12 +462,19 @@ def main():
             start = parse_iso(p["start"])
             end = parse_iso(p["end"])
             if start <= now_dt <= end:
-                est = estimate_cutoff(c, p, now_dt)
+                est, meta = estimate_cutoff(c, p, now_dt)
                 if est is not None:
                     p["last_estimated_cutoff"] = est
                     p["cutoff_as_of"] = now
                     p["cutoff_method"] = CUTOFF_METHOD
-                    print(f"cutoff {c['symbol']} {p['label']}: ${est:,.2f}")
+                    if meta:
+                        p["alpha_vol24h_usd"] = meta.get("alpha_vol24h_usd")
+                        p["cmc_vol24h_usd"] = meta.get("cmc_vol24h_usd")
+                        p["est_buy_volume_usd"] = meta.get("est_buy_volume_usd")
+                        p["cutoff_source"] = meta.get("cutoff_source")
+                    print(f"cutoff {c['symbol']} {p['label']}: ${est:,.2f} "
+                          f"(source {meta.get('cutoff_source') if meta else '?'}, "
+                          f"alpha24h ${meta.get('alpha_vol24h_usd') if meta else None})")
                 else:
                     print(f"cutoff {c['symbol']} {p['label']}: data unavailable, "
                           f"keeping previous", file=sys.stderr)
@@ -357,7 +503,7 @@ def main():
     data["history"] = history[:HISTORY_LIMIT]
     comps.sort(key=lambda c: c["periods"][0]["start"] if c.get("periods") else "9999")
     data["updated_at"] = now
-    data["source"] = "Binance official announcements (checked every 5 minutes by GitHub Actions)"
+    data["source"] = "Binance official announcements (checked hourly by GitHub Actions)"
     data["competitions"] = comps
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
