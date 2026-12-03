@@ -1,0 +1,30 @@
+name: Watch Binance Alpha competitions
+
+# Runs every hour. Checks Binance's official announcements for new Alpha
+# trading competitions and updates competitions.json, which the public
+# tracker page reads. No server of ours needs to stay awake: GitHub's
+# runners do the checking on this schedule, free for public repos.
+on:
+  schedule:
+    - cron: "7 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check announcements
+        run: python watch.py
+      - name: Commit updates
+        run: |
+          git config user.name "alpha-watcher"
+          git config user.email "alpha-watcher@users.noreply.github.com"
+          git add competitions.json
+          git diff --cached --quiet || git commit -m "Update competitions [skip ci]" && git push
