@@ -351,6 +351,24 @@ function klineCandles(j) {
   });
   return out;
 }
+function mergeCandleRows(listOfRows) {
+  /* Sum quote volume across pairs (e.g. RIVER USDT + USDC): the old code
+     returned only the first pair that worked, so USDC volume was silently
+     dropped (RIVER ~$65K/hour). OHLC comes from the first pair seen. */
+  var byT = {}, out = [];
+  (listOfRows || []).forEach(function (rows) {
+    (rows || []).forEach(function (r) {
+      var e = byT[r.t];
+      if (!e) {
+        e = { t: r.t, o: r.o, h: r.h, l: r.l, c: r.c, qv: 0, trades: 0, closeMs: r.closeMs };
+        byT[r.t] = e; out.push(e);
+      }
+      e.qv += r.qv; e.trades += r.trades;
+    });
+  });
+  out.sort(function (a, b) { return a.t - b.t; });
+  return out;
+}
 function resolvePair(sym) {
   /* {alphaId, quote} for a token symbol. Quote comes from the watcher's
      snapshot when known (XDP trades only against USDC); otherwise USDT is
@@ -374,18 +392,14 @@ function fetchCandles(sym, interval, limit) {
   var pair = resolvePair(sym);
   if (!pair || !pair.alphaId) return Promise.resolve(null);
   var quotes = pair.quote ? [pair.quote] : ['USDT', 'USDC'];
-  var chain = Promise.resolve(null);
-  quotes.forEach(function (q) {
-    chain = chain.then(function (rows) {
-      if (rows && rows.length) return rows;
-      return fetch(ALPHA_KLINES + pair.alphaId + q + '&interval=' + interval + '&limit=' + limit)
-        .then(function (r) { return r.json(); })
-        .then(klineCandles)
-        .catch(function () { return null; });
-    });
-  });
-  var p = chain.then(function (rows) {
+  var p = Promise.all(quotes.map(function (q) {
+    return fetch(ALPHA_KLINES + pair.alphaId + q + '&interval=' + interval + '&limit=' + limit)
+      .then(function (r) { return r.json(); })
+      .then(klineCandles)
+      .catch(function () { return null; });
+  })).then(function (all) {
     delete candlePending[key];
+    var rows = mergeCandleRows(all);
     if (rows && rows.length) candleCache[key] = { rows: rows, limit: limit, at: Date.now() };
     return rows;
   });
