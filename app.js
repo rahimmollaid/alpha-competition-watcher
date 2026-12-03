@@ -64,6 +64,7 @@ var lastUpdatedAt = null;
 var savedSelect = '';
 var savedVol = '';
 var liveCut = {};   // symbol -> live-cutoff state (see computeLiveCutoff)
+var intraHour = {}; // symbol -> intra-hour live volume state (see computeIntraHour)
 var candleCache = {};  // sym|interval -> {rows, limit, at}
 var candlePending = {}; // sym|interval -> Promise (dedupe in-flight fetches)
 var tokenMap = null; // symbol -> {alphaId, quote}
@@ -189,6 +190,16 @@ function cardHtml(item) {
       '<p class="small">Binance অ্যাপের লিডারবোর্ডে শেষ আপডেটের কাটঅফ (যেমন ১৫:০০) আর তার সময় লিখে সেভ করুন — সেটাই সবচেয়ে নির্ভুল অ্যাঙ্কর। না লিখলে ১ ঘণ্টার klines থেকে আনুমানিক অ্যাঙ্কর ধরা হয়। কেনার ভাগ ০.৫ ধরা (আসল ভাগ জানা যায় না); দিনের মাল্টিপ্লায়ার (যেমন CT Day 7 = 1.0x) জানা থাকলে হিসেবে ধরা হয়, না থাকলে মাল্টিপ্লায়ার-ছাড়া হিসাব।</p>' +
     '</div>';
   }
+  /* Intra-hour panel: rendered once here; renderIntraHour() only rewrites
+     the numbers div (#intrahour-body-*). */
+  var intraHourBlock = '';
+  if (item.state === 'চলছে') {
+    intraHourBlock = '<div class="intrahour" id="intrahour-' + esc(comp.symbol) + '">' +
+      '<h4>ঘণ্টার ভেতরের লাইভ ভলিউম — পরের আপডেটের আগের ছবি (আনুমানিক)</h4>' +
+      '<div id="intrahour-body-' + esc(comp.symbol) + '"><p class="muted">ঘণ্টার ভেতরের ভলিউম হিসাব হচ্ছে…</p></div>' +
+      '<p class="small">Binance-এর লিডারবোর্ড ঘণ্টায় একবার আপডেট হয়। এই প্যানেল সবচেয়ে সাম্প্রতিক পূর্ণ ঘণ্টা (যে ঘণ্টাই হোক) থেকে এখন পর্যন্ত ১ মিনিটের klines যোগ করে দেখায় — এই ঘণ্টায় কত ভলিউম হয়েছে, আর এখনকার গতিতে পরের পূর্ণ ঘণ্টার আপডেটে কাটঅফ কত হতে পারে।</p>' +
+    '</div>';
+  }
   return '' +
   '<article class="card" data-sym="' + esc(comp.symbol) + '">' +
     '<div class="comp-head"><h3>' + esc(comp.name) + ' (' + esc(comp.symbol) + ')</h3>' +
@@ -213,6 +224,7 @@ function cardHtml(item) {
         ' · Alpha ২৪ঘ ভলিউম (স্ন্যাপশট): ' + fmtUSD(p.alpha_vol24h_usd) + '</div></div>'
       : '<p class="muted">এই পিরিয়ড এখনো শুরু হয়নি — শুরু হলে এখানে আনুমানিক কাটঅফ দেখাবে।</p>') +
     liveCutBlock +
+    intraHourBlock +
     '<div class="livebox" id="live-' + esc(comp.symbol) + '">' +
       '<h4><span class="dot off"></span>লাইভ — Binance Alpha API (ব্রাউজার থেকে, প্রতি ৬০ সেকেন্ডে)</h4>' +
       '<p class="muted">লাইভ ডেটা লোড হচ্ছে…</p>' +
@@ -465,7 +477,9 @@ function computeLiveCutoff(item) {
       }
       if (anchorMs > nowMs) {
         out.err = 'অ্যাঙ্করের সময় ভবিষ্যতের — আজকের সঠিক সময় লিখুন।';
-        liveCut[sym] = out; renderLiveCutoff(item); return;
+        liveCut[sym] = out; renderLiveCutoff(item);
+        computeIntraHour(item, h1, m1, null);
+        return;
       }
     } else {
       var anchorVol = 0, lastClose = null;
@@ -474,7 +488,9 @@ function computeLiveCutoff(item) {
       });
       if (lastClose === null) {
         out.err = 'অ্যাঙ্করের জন্য ১ ঘণ্টার ডেটা পাওয়া যায়নি।';
-        liveCut[sym] = out; renderLiveCutoff(item); return;
+        liveCut[sym] = out; renderLiveCutoff(item);
+        computeIntraHour(item, h1, m1, null);
+        return;
       }
       anchorMs = lastClose + 1; /* next hour starts: e.g. 15:00 */
       anchorVal = anchorVol * BUY_SHARE * mult / topN;
@@ -503,11 +519,14 @@ function computeLiveCutoff(item) {
     out.minsCovered = minsCovered; out.minsToDeadline = Math.round(minsToDeadline);
     liveCut[sym] = out;
     renderLiveCutoff(item);
+    computeIntraHour(item, h1, m1, out);
     checkEligibility();
     renderSelect();
   }).catch(function () {
     liveCut[sym] = { err: 'লাইভ কাটঅফের ডেটা পাওয়া যায়নি — একটু পরে আবার চেষ্টা হবে।', updatedAt: Date.now() };
     renderLiveCutoff(item);
+    intraHour[sym] = { err: 'ঘণ্টার ভেতরের ভলিউমের ডেটা পাওয়া যায়নি — একটু পরে আবার চেষ্টা হবে।', updatedAt: Date.now() };
+    renderIntraHour(item);
   });
 }
 function renderLiveCutoff(item) {
@@ -542,6 +561,128 @@ function renderLiveCutoff(item) {
       : '<div class="asof">মাল্টিপ্লায়ার-ছাড়া হিসাব (দিনের মাল্টিপ্লায়ার জানা নেই; CT-র Day 7 = 1.0x)।</div>') +
     (L.note ? '<div class="asof">নোট: ' + esc(L.note) + '</div>' : '') +
     '<div class="asof">শেষ আপডেট: ' + dhakaHHMM(L.updatedAt) + ' ঢাকা (প্রতি ৬০ সেকেন্ডে)</div>';
+}
+
+/* ---------- INTRA-HOUR LIVE VOLUME ----------
+ * Binance's leaderboard updates once an hour, on the hour. Between two
+ * updates Rahim wants the FULL volume of the current hour, minute by
+ * minute, and an idea of what the next hourly update is likely to show.
+ * Anchor = the most recent top-of-the-hour snapshot — whatever the hour
+ * is (12:00, 09:00, 14:00 — always floor(now / 1h); Dhaka hour
+ * boundaries are the same as UTC ones, UTC+6 has no DST); the projection
+ * target is always the next top of the hour. Volume since the snapshot =
+ * sum of 1m klines from the hour boundary to now (the forming candle's
+ * partial volume counts too — it already happened). The projection
+ * assumes the current per-minute rate holds until the next boundary.
+ * Everything is labelled estimate — the real cutoff is only in the
+ * Binance app. Same 1m data as the live cutoff and the chart, so the
+ * three never disagree.
+ */
+function computeIntraHour(item, h1, m1, liveOut) {
+  var sym = item.comp.symbol, p = item.period;
+  var topN = item.comp.top_n || 2000;
+  var nowMs = Date.now();
+  var startMs = new Date(p.start).getTime();
+  var boundaryMs = Math.floor(nowMs / 3600000) * 3600000; /* most recent top of the hour */
+  var nextMs = boundaryMs + 3600000;
+  var mult = (p.multiplier !== undefined && p.multiplier !== null) ? p.multiplier : 1;
+  var out = { updatedAt: nowMs, topN: topN, boundaryMs: boundaryMs, nextMs: nextMs, multiplier: mult };
+
+  /* --- cutoff anchored at the hour boundary --- */
+  var anchorVal = null, anchorSrc = 'estimate';
+  var manual = manualAnchor(sym, p.label);
+  if (manual && Math.abs(new Date(manual.t).getTime() - boundaryMs) <= 60000) {
+    anchorVal = manual.v; anchorSrc = 'manual';
+  } else if (liveOut && liveOut.anchorSrc === 'estimate' && Math.abs(liveOut.anchorMs - boundaryMs) <= 1000) {
+    anchorVal = liveOut.anchor; /* live cutoff's estimate anchor IS the hour boundary */
+  } else {
+    var anchorVol = 0, rows = 0;
+    (h1 || []).forEach(function (row) {
+      if (row.closeMs >= startMs && row.closeMs < boundaryMs) { anchorVol += row.qv; rows++; }
+    });
+    if (rows > 0) anchorVal = anchorVol * BUY_SHARE * mult / topN;
+  }
+  if (anchorVal === null) {
+    /* Period started inside this hour (or no completed hour yet): the
+       boundary anchor is 0 — everything so far is this hour's volume. */
+    anchorVal = 0;
+    out.note = 'পিরিয়ড এই ঘণ্টার ভেতরে শুরু হয়েছে, তাই ঘণ্টার শুরুর অ্যাঙ্কর ০ ধরা হয়েছে।';
+  }
+  out.anchor = anchorVal; out.anchorSrc = anchorSrc;
+
+  /* --- 1m candles inside this hour (boundary -> now, forming candle included) --- */
+  var mins = [];
+  (m1 || []).forEach(function (row) {
+    if (row.t >= boundaryMs && row.t <= nowMs) mins.push(row);
+  });
+  mins.sort(function (a, b) { return a.t - b.t; });
+  var elapsedMin = Math.max(0, (nowMs - boundaryMs) / 60000);
+  var minsElapsed = Math.floor(elapsedMin);
+  var minsLeft = Math.max(0, 60 - minsElapsed);
+  var volSince = 0, cum = [];
+  mins.forEach(function (row) {
+    volSince += row.qv;
+    cum.push({ t: row.t, vol: row.qv, cumDelta: volSince * BUY_SHARE * mult / topN });
+  });
+  var buysSince = volSince * BUY_SHARE * mult;
+  var deltaSince = buysSince / topN;
+  var rateVolPerMin = elapsedMin > 0.5 ? volSince / elapsedMin : 0;
+  var rateCutoffPerMin = rateVolPerMin * BUY_SHARE * mult / topN;
+  var complete = mins.filter(function (row) { return row.closeMs <= nowMs; });
+  var lastMinVol = complete.length ? complete[complete.length - 1].qv : 0;
+  var last5 = complete.slice(-5);
+  var last5Avg = last5.length ? last5.reduce(function (s, r) { return s + r.qv; }, 0) / last5.length : 0;
+  var projectedVol = volSince + rateVolPerMin * minsLeft;
+  var projectedCutoff = anchorVal + projectedVol * BUY_SHARE * mult / topN;
+  out.mins = cum;
+  out.volSince = volSince; out.buysSince = buysSince; out.deltaSince = deltaSince;
+  out.cutoffNow = anchorVal + deltaSince;
+  out.rateVolPerMin = rateVolPerMin; out.rateCutoffPerMin = rateCutoffPerMin;
+  out.lastMinVol = lastMinVol; out.last5Avg = last5Avg;
+  out.minsElapsed = minsElapsed; out.minsLeft = minsLeft;
+  out.projectedVol = projectedVol; out.projectedCutoff = projectedCutoff;
+  out.projectedDelta = projectedCutoff - anchorVal;
+  intraHour[sym] = out;
+  renderIntraHour(item);
+}
+function renderIntraHour(item) {
+  var body = document.getElementById('intrahour-body-' + item.comp.symbol);
+  if (!body) return;
+  var sym = item.comp.symbol;
+  var H = intraHour[sym];
+  if (!H) { body.innerHTML = '<p class="muted">ঘণ্টার ভেতরের ভলিউম হিসাব হচ্ছে…</p>'; return; }
+  if (H.err) { body.innerHTML = '<p class="muted">' + esc(H.err) + '</p>'; return; }
+  var pct = Math.min(100, Math.round(H.minsElapsed / 60 * 100));
+  var anchorLine = H.anchorSrc === 'manual'
+    ? 'ঘণ্টার শুরুর অ্যাঙ্কর (' + dhakaHHMM(H.boundaryMs) + ' ঢাকা, আপনার লেখা Binance সংখ্যা): <b>' + fmtUSD(H.anchor) + '</b>'
+    : 'ঘণ্টার শুরুর অ্যাঙ্কর (' + dhakaHHMM(H.boundaryMs) + ' ঢাকা পর্যন্ত, ১ ঘণ্টার klines থেকে): <b>' + fmtUSD(H.anchor) + '</b>';
+  var maxVol = 0;
+  H.mins.forEach(function (m) { if (m.vol > maxVol) maxVol = m.vol; });
+  var bars = H.mins.length ? H.mins.map(function (m) {
+    var w = maxVol > 0 ? Math.max(2, Math.round(m.vol / maxVol * 100)) : 0;
+    return '<div class="ih-min"><span class="tm">' + dhakaHHMM(m.t) + '</span>' +
+      '<span class="bar" title="কাটঅফে যোগ (এই মিনিট পর্যন্ত): +' + fmtUSD(m.cumDelta, 2) + '"><i style="width:' + w + '%"></i></span>' +
+      '<span class="vl">' + fmtUSD(m.vol) + '</span></div>';
+  }).join('') : '<p class="muted">এই ঘণ্টায় এখনো ১ মিনিটের ডেটা আসেনি — ঘণ্টা সবে শুরু হয়েছে।</p>';
+  body.innerHTML =
+    '<div class="lbl">Binance-এর শেষ আপডেট: <b>' + dhakaHHMM(H.boundaryMs) + ' ঢাকা</b> · পরের আপডেট: <b>' + dhakaHHMM(H.nextMs) + ' ঢাকা</b> — আনুমানিক</div>' +
+    '<div class="lbl">এই ঘণ্টায় পার হয়েছে <b>' + H.minsElapsed + ' মিনিট</b>, বাকি <b>' + H.minsLeft + ' মিনিট</b></div>' +
+    '<div class="ih-prog"><i style="width:' + pct + '%"></i></div>' +
+    '<div class="lbl">' + anchorLine + '</div>' +
+    '<div class="lbl">এই ঘণ্টায় এখন পর্যন্ত Alpha ভলিউম:</div>' +
+    '<div class="big">' + fmtUSD(H.volSince) + '</div>' +
+    '<div class="asof">এর মধ্যে কেনা (০.৫ ধরে): <b>' + fmtUSD(H.buysSince) + '</b> → কাটঅফ বেড়েছে <b>+' + fmtUSD(H.deltaSince, 2) + '</b></div>' +
+    '<div class="lbl">এখনকার কাটঅফ (ঘণ্টার অ্যাঙ্কর + এই ঘণ্টার বৃদ্ধি):</div>' +
+    '<div class="big2">' + fmtUSD(H.cutoffNow) + '</div>' +
+    '<div class="asof">গতি: গড়ে <b>' + fmtUSD(H.rateVolPerMin) + '/মিনিট</b> (এই ঘণ্টায়) · শেষ ১ মিনিট: <b>' + fmtUSD(H.lastMinVol) + '</b> · শেষ ৫ মিনিটের গড়: <b>' + fmtUSD(H.last5Avg) + '/মিনিট</b></div>' +
+    '<div class="lbl">পরের আপডেটে (' + dhakaHHMM(H.nextMs) + ' ঢাকা) অনুমান — এই হারে চললে:</div>' +
+    '<div class="big2">' + fmtUSD(H.projectedCutoff) + ' <span class="asof">(ভলিউম ~' + fmtUSD(H.projectedVol) + ' · অ্যাঙ্কর থেকে +' + fmtUSD(H.projectedDelta, 2) + ')</span></div>' +
+    '<div class="lbl">Rank #' + fmtNum(H.topN) + ' · ' + EST_LABEL + '</div>' +
+    (H.multiplier !== 1 ? '<div class="asof">মাল্টিপ্লায়ার ' + H.multiplier + 'x প্রয়োগ করা হয়েছে।</div>' : '') +
+    (H.note ? '<div class="asof">নোট: ' + esc(H.note) + '</div>' : '') +
+    '<div class="asof">প্রতি মিনিটের ভলিউম (এই ঘণ্টায়):</div>' +
+    '<div class="ih-mins">' + bars + '</div>' +
+    '<div class="asof">শেষ আপডেট: ' + dhakaHHMM(H.updatedAt) + ' ঢাকা (প্রতি ৬০ সেকেন্ডে) · প্রজেকশন ধরে নেয় এখনকার গড় হার বাকি মিনিটগুলোতেও চলবে।</div>';
 }
 
 /* ---------- live: Binance Alpha API (ticker) ---------- */

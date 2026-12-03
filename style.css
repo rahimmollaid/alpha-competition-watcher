@@ -74,6 +74,23 @@ canvas.chart { width: 100%; height: 64px; display: block; margin-top: 8px; backg
   border: 1px solid #c8d2e0; background: #fff; color: #1c2333; cursor: pointer;
 }
 .anchor-form button.primary { background: #146c2e; color: #fff; border-color: #146c2e; }
+.intrahour {
+  background: #eef4fc; border: 1px solid #bcd3f2; border-radius: 10px;
+  padding: 10px 12px; margin: 10px 0;
+}
+.intrahour h4 { margin: 0 0 6px; font-size: 15px; color: #1d4e9e; }
+.intrahour .big { font-size: 24px; font-weight: 800; color: #1d4e9e; }
+.intrahour .big2 { font-size: 20px; font-weight: 800; color: #1d4e9e; }
+.intrahour .lbl { font-size: 13px; color: #1d4e9e; }
+.intrahour .asof { font-size: 12px; color: #4c678f; }
+.ih-prog { height: 10px; background: #d7e4f7; border-radius: 999px; overflow: hidden; margin: 6px 0; }
+.ih-prog i { display: block; height: 100%; background: #2547c4; border-radius: 999px; }
+.ih-mins { margin: 8px 0 2px; max-height: 220px; overflow-y: auto; }
+.ih-min { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #445; padding: 1px 0; }
+.ih-min .tm { width: 42px; flex: none; color: #667; }
+.ih-min .bar { flex: 1; height: 10px; background: #e6edf8; border-radius: 4px; overflow: hidden; }
+.ih-min .bar i { display: block; height: 100%; background: #4a7dd4; }
+.ih-min .vl { width: 86px; flex: none; text-align: right; font-variant-numeric: tabular-nums; }
 .chartsec .tokrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
 .chartsec .tokfield { flex: 2 1 150px; }
 .chartsec .tokfield label { margin: 0 0 4px; }
