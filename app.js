@@ -545,14 +545,19 @@ function renderLiveCutoff(item) {
   }
   if (!L) { body.innerHTML = '<p class="muted">লাইভ কাটঅফ হিসাব হচ্ছে…</p>'; return; }
   if (L.err) { body.innerHTML = '<p class="muted">' + esc(L.err) + '</p>'; return; }
-  var anchorLine = L.anchorSrc === 'manual'
-    ? 'Binance-এর শেষ আপডেট (' + dhakaHHMM(L.anchorMs) + ' ঢাকা, আপনার লেখা): <b>' + fmtUSD(L.anchor) + '</b>'
-    : 'আনুমানিক অ্যাঙ্কর (' + dhakaHHMM(L.anchorMs) + ' ঢাকা পর্যন্ত, ১ ঘণ্টার klines থেকে): <b>' + fmtUSD(L.anchor) + '</b>';
+  var diff = L.cutoffNow - L.anchor;
+  var anchorSrcLine = L.anchorSrc === 'manual'
+    ? 'Binance অ্যাপে দেখা সংখ্যা (আপনার লেখা)'
+    : '১ ঘণ্টার klines থেকে আনুমানিক অ্যাঙ্কর';
   body.innerHTML =
-    '<div class="lbl">Binance দেখায় ' + dhakaHHMM(L.anchorMs) + ' পর্যন্ত, আমরা দেখাই ' + dhakaHHMM(L.updatedAt) + ' পর্যন্ত — আনুমানিক</div>' +
-    '<div class="lbl">' + anchorLine + '</div>' +
-    '<div class="lbl">আমাদের লাইভ কাটঅফ এখন:</div>' +
-    '<div class="big">' + fmtUSD(L.cutoffNow) + '</div>' +
+    '<div class="cutcompare">' +
+      '<div class="cutbox binance"><div class="cutbox-lbl">Binance-এর কাটঅফ (মিনিমাম)</div>' +
+        '<div class="big">' + fmtUSD(L.anchor) + '</div>' +
+        '<div class="asof">' + dhakaHHMM(L.anchorMs) + ' ঢাকার আপডেট · ' + anchorSrcLine + '</div></div>' +
+      '<div class="cutbox live"><div class="cutbox-lbl">এখনকার আনুমানিক কাটঅফ (লাইভ)</div>' +
+        '<div class="big">' + fmtUSD(L.cutoffNow) + '</div>' +
+        '<div class="asof">Binance-এর চেয়ে <b>+' + fmtUSD(Math.max(0, diff), 2) + ' বেশি</b> — গত ' + L.minsCovered + ' মিনিটে ' + fmtUSD(L.addedVol) + ' ভলিউম যোগ হয়েছে বলে</div></div>' +
+    '</div>' +
     '<div class="lbl">Rank #' + fmtNum(L.topN) + ' · ' + EST_LABEL + '</div>' +
     '<div class="asof">স্ন্যাপশটের পর যোগ হওয়া Alpha ভলিউম: <b>' + fmtUSD(L.addedVol) + '</b> (গত ' + L.minsCovered + ' মিনিটে)' +
     ' · এর মধ্যে কেনা (০.৫ ধরে): <b>' + fmtUSD(L.addedBuys) + '</b></div>' +
