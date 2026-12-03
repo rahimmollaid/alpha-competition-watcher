@@ -1,9 +1,16 @@
 #!/usr/bin/env python3
 """Binance Alpha trading competition watcher.
 
-Runs hourly on GitHub Actions. Checks Binance's official announcements for
-new Alpha trading competitions, parses periods / prize pool / per-person
-reward from the announcement text, and updates competitions.json.
+Runs every 5 minutes on GitHub Actions (cron "*/5 * * * *" in
+.github/workflows/watch.yml -- the GitHub Actions minimum; every 1 minute
+is not possible). Checks Binance's official announcements for new Alpha
+trading competitions, parses periods / prize pool / per-person reward from
+the announcement text, and updates competitions.json.
+
+competitions.json is the SINGLE SOURCE OF TRUTH: the tracker page reads the
+live competitions AND the history from it; no history lives only in the
+page. The workflow commits competitions.json only when something actually
+changed.
 
 It also tracks an ESTIMATED leaderboard cutoff for every active period,
 computed from public on-chain market data (DexScreener 24h DEX volume),
@@ -19,12 +26,15 @@ cutoff exists only inside the logged-in Binance app and is never published
 anywhere. When a period ends, its last estimated cutoff (the final one
 computed while the period was still active) is moved into the "history"
 array (newest first, capped at 10). Periods that ended before cutoff
-tracking existed get no auto history entry -- the tracker page's embedded
-verified rounds cover those instead.
+tracking existed get no auto history entry -- those rounds were verified by
+hand and backfilled into the history array instead.
 
 If market data is unavailable for a token, its cutoff is left null so the
 page shows "পাওয়া যায়নি" instead of a made-up number. Nothing here
-scrapes Binance Square or logs in to Binance.
+scrapes Binance Square or logs in to Binance. What the watcher never does:
+no Binance login, no password/OTP, no scraping of Binance Square, no
+invented numbers -- missing data stays null so the page shows
+"পাওয়া যায়নি".
 
 Only the standard library is used, so no dependencies need installing.
 """
