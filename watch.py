@@ -357,7 +357,7 @@ def main():
     data["history"] = history[:HISTORY_LIMIT]
     comps.sort(key=lambda c: c["periods"][0]["start"] if c.get("periods") else "9999")
     data["updated_at"] = now
-    data["source"] = "Binance official announcements (checked hourly by GitHub Actions)"
+    data["source"] = "Binance official announcements (checked every 5 minutes by GitHub Actions)"
     data["competitions"] = comps
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
