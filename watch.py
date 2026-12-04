@@ -650,9 +650,19 @@ def main():
     found = 0
     # New announcements are a bonus, not a blocker: if Binance's announcement
     # API is unreachable this run, cutoff tracking still happens below.
+    # The outcome is recorded in competitions.json so the dashboard (and we)
+    # can SEE whether auto-add is alive -- a silent failure must never look
+    # like "nothing new".
+    ann_status = "ok"
     try:
         announcements = list_announcements()
+        # Binance publishes several announcements a day: an empty feed
+        # almost never means "nothing new", it means the check is blind
+        # (e.g. the CMS API 403s and the HTML fallback finds nothing).
+        if not announcements:
+            ann_status = "empty: no announcements returned (feed may be blocked)"
     except Exception as e:
+        ann_status = f"failed: {e}"
         print(f"announcement check failed, keeping existing competitions: {e}",
               file=sys.stderr)
         announcements = []
@@ -734,6 +744,12 @@ def main():
                 p["in_history"] = True
     data["history"] = history[:HISTORY_LIMIT]
     comps.sort(key=lambda c: c["periods"][0]["start"] if c.get("periods") else "9999")
+    data["watcher_status"] = {
+        "announcement_check": ann_status,
+        "announcements_seen": len(announcements),
+        "new_added": found,
+        "checked_at": now,
+    }
     data["updated_at"] = now
     data["source"] = "Binance official announcements (checked every 5 minutes by GitHub Actions)"
     data["competitions"] = comps
