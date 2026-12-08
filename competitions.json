@@ -398,23 +398,19 @@
           "end": "2026-12-11T13:00:00Z",
           "label": "Period 2",
           "start": "2026-12-04T13:00:00Z",
-          "last_estimated_cutoff": 119784.59,
-          "cutoff_as_of": "2026-12-08T14:43:29Z",
+          "last_estimated_cutoff": 120514.01,
+          "cutoff_as_of": "2026-12-08T15:45:08Z",
           "cutoff_method": "Binance Alpha API volume (1h klines summed from period start) x 0.5 (buy share) / top_n; UPPER-BOUND estimate from public data, NOT the official Binance cutoff (CoinMarketCap fallback)",
-          "alpha_vol24h_usd": 54235209.13,
+          "alpha_vol24h_usd": 53635958.41,
           "cmc_vol24h_usd": null,
-          "est_buy_volume_usd": 239569171.85,
+          "est_buy_volume_usd": 241028025.19,
           "cutoff_source": "binance-alpha-api",
-          "round_alpha_volume_usd": 479138343.7,
-          "alpha_price_usd": 0.14652411,
-          "alpha_trades24h": 3488730,
-          "alpha_price_change24h_pct": 5.954,
+          "round_alpha_volume_usd": 482056050.37,
+          "alpha_price_usd": 0.14779415,
+          "alpha_trades24h": 3471275,
+          "alpha_price_change24h_pct": 3.885,
           "alpha_quote": "USDT",
           "hourly_vol": [
-            [
-              1796659199999,
-              3008775.59
-            ],
             [
               1796662799999,
               1939484.87
@@ -505,7 +501,11 @@
             ],
             [
               1796741999999,
-              2831875.19
+              3808788.55
+            ],
+            [
+              1796745599999,
+              1939781.46
             ]
           ]
         }
@@ -527,23 +527,19 @@
           "end": "2026-12-09T13:00:00Z",
           "label": "Period 1",
           "start": "2026-12-02T13:00:00Z",
-          "last_estimated_cutoff": 100.64,
-          "cutoff_as_of": "2026-12-08T14:43:29Z",
+          "last_estimated_cutoff": 101.97,
+          "cutoff_as_of": "2026-12-08T15:45:08Z",
           "cutoff_method": "Binance Alpha API volume (1h klines summed from period start) x 0.5 (buy share) / top_n; UPPER-BOUND estimate from public data, NOT the official Binance cutoff (CoinMarketCap fallback)",
-          "alpha_vol24h_usd": 133643.54,
+          "alpha_vol24h_usd": 135478.23,
           "cmc_vol24h_usd": null,
-          "est_buy_volume_usd": 201271.24,
+          "est_buy_volume_usd": 203940.52,
           "cutoff_source": "binance-alpha-api",
-          "round_alpha_volume_usd": 402542.49,
-          "alpha_price_usd": 0.01351451,
-          "alpha_trades24h": 2221,
-          "alpha_price_change24h_pct": -3.64,
+          "round_alpha_volume_usd": 407881.05,
+          "alpha_price_usd": 0.01337266,
+          "alpha_trades24h": 2333,
+          "alpha_price_change24h_pct": -6.337,
           "alpha_quote": "USDC",
           "hourly_vol": [
-            [
-              1796659199999,
-              3578.92
-            ],
             [
               1796662799999,
               1999.47
@@ -634,7 +630,11 @@
             ],
             [
               1796741999999,
-              6603.67
+              9177.01
+            ],
+            [
+              1796745599999,
+              2765.21
             ]
           ]
         },
@@ -653,7 +653,7 @@
     }
   ],
   "source": "Binance official announcements (checked every 5 minutes by GitHub Actions)",
-  "updated_at": "2026-12-08T14:43:29Z",
+  "updated_at": "2026-12-08T15:45:08Z",
   "history": [
     {
       "symbol": "RIVER",
@@ -790,6 +790,6 @@
     "announcement_check": "empty: no announcements returned (feed may be blocked)",
     "announcements_seen": 0,
     "new_added": 0,
-    "checked_at": "2026-12-08T14:43:29Z"
+    "checked_at": "2026-12-08T15:45:08Z"
   }
 }
