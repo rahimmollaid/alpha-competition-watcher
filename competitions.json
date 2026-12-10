@@ -398,27 +398,19 @@
           "end": "2026-12-11T13:00:00Z",
           "label": "Period 2",
           "start": "2026-12-04T13:00:00Z",
-          "last_estimated_cutoff": 128804.57,
-          "cutoff_as_of": "2026-12-10T08:38:04Z",
+          "last_estimated_cutoff": 129394.08,
+          "cutoff_as_of": "2026-12-10T10:30:30Z",
           "cutoff_method": "Binance Alpha API volume (1h klines summed from period start) x 0.5 (buy share) / top_n; UPPER-BOUND estimate from public data, NOT the official Binance cutoff (CoinMarketCap fallback)",
-          "alpha_vol24h_usd": 24602240.09,
+          "alpha_vol24h_usd": 26276818.09,
           "cmc_vol24h_usd": null,
-          "est_buy_volume_usd": 257609139.86,
+          "est_buy_volume_usd": 258788150.37,
           "cutoff_source": "binance-alpha-api",
-          "round_alpha_volume_usd": 515218279.71,
-          "alpha_price_usd": 0.13757583,
-          "alpha_trades24h": 1983080,
-          "alpha_price_change24h_pct": -6.095,
+          "round_alpha_volume_usd": 517576300.74,
+          "alpha_price_usd": 0.13976861,
+          "alpha_trades24h": 2126493,
+          "alpha_price_change24h_pct": -2.448,
           "alpha_quote": "USDT",
           "hourly_vol": [
-            [
-              1796810399999,
-              368908.0
-            ],
-            [
-              1796813999999,
-              402362.86
-            ],
             [
               1796817599999,
               897533.89
@@ -505,7 +497,15 @@
             ],
             [
               1796893199999,
-              451550.12
+              746490.04
+            ],
+            [
+              1796896799999,
+              995825.72
+            ],
+            [
+              1796900399999,
+              1067412.61
             ]
           ]
         }
@@ -643,27 +643,19 @@
           "end": "2026-12-16T13:00:00Z",
           "label": "Period 2",
           "start": "2026-12-09T13:00:00Z",
-          "last_estimated_cutoff": 17.69,
-          "cutoff_as_of": "2026-12-10T08:38:04Z",
+          "last_estimated_cutoff": 20.04,
+          "cutoff_as_of": "2026-12-10T10:30:30Z",
           "cutoff_method": "Binance Alpha API volume (1h klines summed from period start) x 0.5 (buy share) / top_n; UPPER-BOUND estimate from public data, NOT the official Binance cutoff (CoinMarketCap fallback)",
-          "alpha_vol24h_usd": 241254.73,
+          "alpha_vol24h_usd": 198473.71,
           "cmc_vol24h_usd": null,
-          "est_buy_volume_usd": 35377.14,
+          "est_buy_volume_usd": 40087.52,
           "cutoff_source": "binance-alpha-api",
-          "round_alpha_volume_usd": 70754.28,
-          "alpha_price_usd": 0.0136763,
-          "alpha_trades24h": 3318,
-          "alpha_price_change24h_pct": 0.522,
+          "round_alpha_volume_usd": 80175.05,
+          "alpha_price_usd": 0.01365465,
+          "alpha_trades24h": 2737,
+          "alpha_price_change24h_pct": -4.222,
           "alpha_quote": "USDC",
           "hourly_vol": [
-            [
-              1796810399999,
-              20901.88
-            ],
-            [
-              1796813999999,
-              51722.09
-            ],
             [
               1796817599999,
               32398.99
@@ -750,7 +742,15 @@
             ],
             [
               1796893199999,
-              1938.8
+              4180.93
+            ],
+            [
+              1796896799999,
+              3665.02
+            ],
+            [
+              1796900399999,
+              3513.61
             ]
           ]
         }
@@ -764,7 +764,7 @@
     }
   ],
   "source": "Binance official announcements (checked every 5 minutes by GitHub Actions)",
-  "updated_at": "2026-12-10T08:38:04Z",
+  "updated_at": "2026-12-10T10:30:30Z",
   "history": [
     {
       "symbol": "XDP",
@@ -901,6 +901,6 @@
     "announcement_check": "empty: no announcements returned (feed may be blocked)",
     "announcements_seen": 0,
     "new_added": 0,
-    "checked_at": "2026-12-10T08:38:04Z"
+    "checked_at": "2026-12-10T10:30:30Z"
   }
 }
