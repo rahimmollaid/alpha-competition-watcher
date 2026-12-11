@@ -507,11 +507,12 @@
               1796993999999,
               7236253.22
             ]
-          ]
+          ],
+          "in_history": true
         }
       ],
       "pool": 834000,
-      "status": "active",
+      "status": "ended",
       "symbol": "CT",
       "top_n": 2000,
       "cmc_slug": "concrete",
@@ -643,23 +644,19 @@
           "end": "2026-12-16T13:00:00Z",
           "label": "Period 2",
           "start": "2026-12-09T13:00:00Z",
-          "last_estimated_cutoff": 35.81,
-          "cutoff_as_of": "2026-12-11T12:10:59Z",
+          "last_estimated_cutoff": 36.79,
+          "cutoff_as_of": "2026-12-11T13:58:47Z",
           "cutoff_method": "Binance Alpha API volume (1h klines summed from period start) x 0.5 (buy share) / top_n; UPPER-BOUND estimate from public data, NOT the official Binance cutoff (CoinMarketCap fallback)",
-          "alpha_vol24h_usd": 56501.85,
+          "alpha_vol24h_usd": 57487.25,
           "cmc_vol24h_usd": null,
-          "est_buy_volume_usd": 71612.37,
+          "est_buy_volume_usd": 73585.92,
           "cutoff_source": "binance-alpha-api",
-          "round_alpha_volume_usd": 143224.74,
-          "alpha_price_usd": 0.01217529,
-          "alpha_trades24h": 1484,
-          "alpha_price_change24h_pct": -5.871,
+          "round_alpha_volume_usd": 147171.85,
+          "alpha_price_usd": 0.01181728,
+          "alpha_trades24h": 1546,
+          "alpha_price_change24h_pct": -8.648,
           "alpha_quote": "USDC",
           "hourly_vol": [
-            [
-              1796911199999,
-              2878.32
-            ],
             [
               1796914799999,
               27.09
@@ -750,7 +747,11 @@
             ],
             [
               1796993999999,
-              153.25
+              2749.43
+            ],
+            [
+              1796997599999,
+              1350.93
             ]
           ]
         }
@@ -764,8 +765,21 @@
     }
   ],
   "source": "Binance official announcements (checked every 5 minutes by GitHub Actions)",
-  "updated_at": "2026-12-11T12:10:59Z",
+  "updated_at": "2026-12-11T13:58:47Z",
   "history": [
+    {
+      "symbol": "CT",
+      "name": "Concrete",
+      "period": "Period 2",
+      "end": "2026-12-11T13:00:00Z",
+      "pool": 834000,
+      "per_person": 417,
+      "top_n": 2000,
+      "estimated_cutoff": 174133.75,
+      "cutoff_as_of": "2026-12-11T12:10:59Z",
+      "cutoff_method": "Binance Alpha API volume (1h klines summed from period start) x 0.5 (buy share) / top_n; UPPER-BOUND estimate from public data, NOT the official Binance cutoff (CoinMarketCap fallback)",
+      "source": "auto"
+    },
     {
       "symbol": "XDP",
       "name": "Doppler Finance",
@@ -882,25 +896,12 @@
       "cutoff_as_of": null,
       "cutoff_method": null,
       "source": "verified-backfill"
-    },
-    {
-      "symbol": "KII",
-      "name": "KiiChain",
-      "period": "Period 1",
-      "end": "2026-11-25T13:00:00Z",
-      "pool": 1250000,
-      "per_person": 625,
-      "top_n": 2000,
-      "estimated_cutoff": null,
-      "cutoff_as_of": null,
-      "cutoff_method": null,
-      "source": "verified-backfill"
     }
   ],
   "watcher_status": {
     "announcement_check": "empty: no announcements returned (feed may be blocked)",
     "announcements_seen": 0,
     "new_added": 0,
-    "checked_at": "2026-12-11T12:10:59Z"
+    "checked_at": "2026-12-11T13:58:47Z"
   }
 }
