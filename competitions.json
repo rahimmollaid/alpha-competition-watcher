@@ -644,27 +644,19 @@
           "end": "2026-12-16T13:00:00Z",
           "label": "Period 2",
           "start": "2026-12-09T13:00:00Z",
-          "last_estimated_cutoff": 36.79,
-          "cutoff_as_of": "2026-12-11T13:58:47Z",
+          "last_estimated_cutoff": 37.42,
+          "cutoff_as_of": "2026-12-11T15:36:44Z",
           "cutoff_method": "Binance Alpha API volume (1h klines summed from period start) x 0.5 (buy share) / top_n; UPPER-BOUND estimate from public data, NOT the official Binance cutoff (CoinMarketCap fallback)",
-          "alpha_vol24h_usd": 57487.25,
+          "alpha_vol24h_usd": 59562.09,
           "cmc_vol24h_usd": null,
-          "est_buy_volume_usd": 73585.92,
+          "est_buy_volume_usd": 74847.97,
           "cutoff_source": "binance-alpha-api",
-          "round_alpha_volume_usd": 147171.85,
-          "alpha_price_usd": 0.01181728,
-          "alpha_trades24h": 1546,
-          "alpha_price_change24h_pct": -8.648,
+          "round_alpha_volume_usd": 149695.95,
+          "alpha_price_usd": 0.01158,
+          "alpha_trades24h": 1580,
+          "alpha_price_change24h_pct": -10.905,
           "alpha_quote": "USDC",
           "hourly_vol": [
-            [
-              1796914799999,
-              27.09
-            ],
-            [
-              1796918399999,
-              652.52
-            ],
             [
               1796921999999,
               7443.47
@@ -752,6 +744,14 @@
             [
               1796997599999,
               1350.93
+            ],
+            [
+              1797001199999,
+              1347.97
+            ],
+            [
+              1797004799999,
+              1176.14
             ]
           ]
         }
@@ -765,7 +765,7 @@
     }
   ],
   "source": "Binance official announcements (checked every 5 minutes by GitHub Actions)",
-  "updated_at": "2026-12-11T13:58:47Z",
+  "updated_at": "2026-12-11T15:36:44Z",
   "history": [
     {
       "symbol": "CT",
@@ -902,6 +902,6 @@
     "announcement_check": "empty: no announcements returned (feed may be blocked)",
     "announcements_seen": 0,
     "new_added": 0,
-    "checked_at": "2026-12-11T13:58:47Z"
+    "checked_at": "2026-12-11T15:36:44Z"
   }
 }
