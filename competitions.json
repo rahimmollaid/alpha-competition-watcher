@@ -644,27 +644,19 @@
           "end": "2026-12-16T13:00:00Z",
           "label": "Period 2",
           "start": "2026-12-09T13:00:00Z",
-          "last_estimated_cutoff": 44.89,
-          "cutoff_as_of": "2026-12-12T14:58:41Z",
+          "last_estimated_cutoff": 44.91,
+          "cutoff_as_of": "2026-12-12T16:06:28Z",
           "cutoff_method": "Binance Alpha API volume (1h klines summed from period start) x 0.5 (buy share) / top_n; UPPER-BOUND estimate from public data, NOT the official Binance cutoff (CoinMarketCap fallback)",
-          "alpha_vol24h_usd": 31030.76,
+          "alpha_vol24h_usd": 29829.72,
           "cmc_vol24h_usd": null,
-          "est_buy_volume_usd": 89775.27,
+          "est_buy_volume_usd": 89829.96,
           "cutoff_source": "binance-alpha-api",
-          "round_alpha_volume_usd": 179550.54,
-          "alpha_price_usd": 0.0097714,
-          "alpha_trades24h": 497,
-          "alpha_price_change24h_pct": -16.1,
+          "round_alpha_volume_usd": 179659.92,
+          "alpha_price_usd": 0.00953431,
+          "alpha_trades24h": 477,
+          "alpha_price_change24h_pct": -17.726,
           "alpha_quote": "USDC",
           "hourly_vol": [
-            [
-              1797004799999,
-              1310.41
-            ],
-            [
-              1797008399999,
-              592.42
-            ],
             [
               1797011999999,
               507.47
@@ -752,6 +744,14 @@
             [
               1797087599999,
               328.77
+            ],
+            [
+              1797091199999,
+              74.56
+            ],
+            [
+              1797094799999,
+              34.81
             ]
           ]
         }
@@ -765,7 +765,7 @@
     }
   ],
   "source": "Binance official announcements (checked every 5 minutes by GitHub Actions)",
-  "updated_at": "2026-12-12T14:58:41Z",
+  "updated_at": "2026-12-12T16:06:28Z",
   "history": [
     {
       "symbol": "CT",
@@ -902,6 +902,6 @@
     "announcement_check": "empty: no announcements returned (feed may be blocked)",
     "announcements_seen": 0,
     "new_added": 0,
-    "checked_at": "2026-12-12T14:58:41Z"
+    "checked_at": "2026-12-12T16:06:28Z"
   }
 }
