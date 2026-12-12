@@ -644,23 +644,19 @@
           "end": "2026-12-16T13:00:00Z",
           "label": "Period 2",
           "start": "2026-12-09T13:00:00Z",
-          "last_estimated_cutoff": 39.43,
-          "cutoff_as_of": "2026-12-11T23:33:26Z",
+          "last_estimated_cutoff": 39.44,
+          "cutoff_as_of": "2026-12-12T00:35:01Z",
           "cutoff_method": "Binance Alpha API volume (1h klines summed from period start) x 0.5 (buy share) / top_n; UPPER-BOUND estimate from public data, NOT the official Binance cutoff (CoinMarketCap fallback)",
-          "alpha_vol24h_usd": 55320.68,
+          "alpha_vol24h_usd": 55371.25,
           "cmc_vol24h_usd": null,
-          "est_buy_volume_usd": 78859.73,
+          "est_buy_volume_usd": 78886.78,
           "cutoff_source": "binance-alpha-api",
-          "round_alpha_volume_usd": 157719.46,
-          "alpha_price_usd": 0.01073004,
-          "alpha_trades24h": 1603,
-          "alpha_price_change24h_pct": -15.215,
+          "round_alpha_volume_usd": 157773.56,
+          "alpha_price_usd": 0.01060266,
+          "alpha_trades24h": 1607,
+          "alpha_price_change24h_pct": -16.171,
           "alpha_quote": "USDC",
           "hourly_vol": [
-            [
-              1796950799999,
-              4.0
-            ],
             [
               1796954399999,
               0.12
@@ -751,7 +747,11 @@
             ],
             [
               1797033599999,
-              1882.03
+              1936.14
+            ],
+            [
+              1797037199999,
+              0.0
             ]
           ]
         }
@@ -765,7 +765,7 @@
     }
   ],
   "source": "Binance official announcements (checked every 5 minutes by GitHub Actions)",
-  "updated_at": "2026-12-11T23:33:26Z",
+  "updated_at": "2026-12-12T00:35:01Z",
   "history": [
     {
       "symbol": "CT",
@@ -902,6 +902,6 @@
     "announcement_check": "empty: no announcements returned (feed may be blocked)",
     "announcements_seen": 0,
     "new_added": 0,
-    "checked_at": "2026-12-11T23:33:26Z"
+    "checked_at": "2026-12-12T00:35:01Z"
   }
 }
