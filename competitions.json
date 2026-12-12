@@ -644,23 +644,19 @@
           "end": "2026-12-16T13:00:00Z",
           "label": "Period 2",
           "start": "2026-12-09T13:00:00Z",
-          "last_estimated_cutoff": 44.07,
-          "cutoff_as_of": "2026-12-12T10:06:25Z",
+          "last_estimated_cutoff": 44.41,
+          "cutoff_as_of": "2026-12-12T11:14:58Z",
           "cutoff_method": "Binance Alpha API volume (1h klines summed from period start) x 0.5 (buy share) / top_n; UPPER-BOUND estimate from public data, NOT the official Binance cutoff (CoinMarketCap fallback)",
-          "alpha_vol24h_usd": 34563.37,
+          "alpha_vol24h_usd": 35773.24,
           "cmc_vol24h_usd": null,
-          "est_buy_volume_usd": 88141.1,
+          "est_buy_volume_usd": 88818.59,
           "cutoff_source": "binance-alpha-api",
-          "round_alpha_volume_usd": 176282.19,
-          "alpha_price_usd": 0.00939001,
-          "alpha_trades24h": 602,
-          "alpha_price_change24h_pct": -23.566,
+          "round_alpha_volume_usd": 177637.17,
+          "alpha_price_usd": 0.00997841,
+          "alpha_trades24h": 594,
+          "alpha_price_change24h_pct": -18.264,
           "alpha_quote": "USDC",
           "hourly_vol": [
-            [
-              1796990399999,
-              1125.0
-            ],
             [
               1796993999999,
               2749.43
@@ -751,6 +747,10 @@
             ],
             [
               1797073199999,
+              1354.98
+            ],
+            [
+              1797076799999,
               0.0
             ]
           ]
@@ -765,7 +765,7 @@
     }
   ],
   "source": "Binance official announcements (checked every 5 minutes by GitHub Actions)",
-  "updated_at": "2026-12-12T10:06:25Z",
+  "updated_at": "2026-12-12T11:14:58Z",
   "history": [
     {
       "symbol": "CT",
@@ -902,6 +902,6 @@
     "announcement_check": "empty: no announcements returned (feed may be blocked)",
     "announcements_seen": 0,
     "new_added": 0,
-    "checked_at": "2026-12-12T10:06:25Z"
+    "checked_at": "2026-12-12T11:14:58Z"
   }
 }
