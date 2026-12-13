@@ -644,23 +644,19 @@
           "end": "2026-12-16T13:00:00Z",
           "label": "Period 2",
           "start": "2026-12-09T13:00:00Z",
-          "last_estimated_cutoff": 47.38,
-          "cutoff_as_of": "2026-12-13T15:48:11Z",
+          "last_estimated_cutoff": 47.39,
+          "cutoff_as_of": "2026-12-13T16:50:32Z",
           "cutoff_method": "Binance Alpha API volume (1h klines summed from period start) x 0.5 (buy share) / top_n; UPPER-BOUND estimate from public data, NOT the official Binance cutoff (CoinMarketCap fallback)",
-          "alpha_vol24h_usd": 9888.88,
+          "alpha_vol24h_usd": 9897.56,
           "cmc_vol24h_usd": null,
-          "est_buy_volume_usd": 94754.1,
+          "est_buy_volume_usd": 94779.98,
           "cutoff_source": "binance-alpha-api",
-          "round_alpha_volume_usd": 189508.2,
-          "alpha_price_usd": 0.00996999,
-          "alpha_trades24h": 703,
-          "alpha_price_change24h_pct": 2.909,
+          "round_alpha_volume_usd": 189559.96,
+          "alpha_price_usd": 0.01000217,
+          "alpha_trades24h": 702,
+          "alpha_price_change24h_pct": 2.808,
           "alpha_quote": "USDC",
           "hourly_vol": [
-            [
-              1797094799999,
-              48.97
-            ],
             [
               1797098399999,
               29.27
@@ -752,6 +748,10 @@
             [
               1797177599999,
               136.16
+            ],
+            [
+              1797181199999,
+              51.77
             ]
           ]
         }
@@ -765,7 +765,7 @@
     }
   ],
   "source": "Binance official announcements (checked every 5 minutes by GitHub Actions)",
-  "updated_at": "2026-12-13T15:48:11Z",
+  "updated_at": "2026-12-13T16:50:32Z",
   "history": [
     {
       "symbol": "CT",
@@ -902,6 +902,6 @@
     "announcement_check": "empty: no announcements returned (feed may be blocked)",
     "announcements_seen": 0,
     "new_added": 0,
-    "checked_at": "2026-12-13T15:48:11Z"
+    "checked_at": "2026-12-13T16:50:32Z"
   }
 }
