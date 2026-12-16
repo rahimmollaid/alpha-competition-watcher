@@ -753,11 +753,12 @@
               1797425999999,
               4970.98
             ]
-          ]
+          ],
+          "in_history": true
         }
       ],
       "pool": 7694000,
-      "status": "active",
+      "status": "ended",
       "symbol": "XDP",
       "top_n": 2000,
       "cmc_slug": "doppler-finance",
@@ -765,8 +766,21 @@
     }
   ],
   "source": "Binance official announcements (checked every 5 minutes by GitHub Actions)",
-  "updated_at": "2026-12-16T12:50:24Z",
+  "updated_at": "2026-12-16T13:43:38Z",
   "history": [
+    {
+      "symbol": "XDP",
+      "name": "Doppler Finance",
+      "period": "Period 2",
+      "end": "2026-12-16T13:00:00Z",
+      "pool": 7694000,
+      "per_person": 3847,
+      "top_n": 2000,
+      "estimated_cutoff": 73.7,
+      "cutoff_as_of": "2026-12-16T12:50:24Z",
+      "cutoff_method": "Binance Alpha API volume (1h klines summed from period start) x 0.5 (buy share) / top_n; UPPER-BOUND estimate from public data, NOT the official Binance cutoff (CoinMarketCap fallback)",
+      "source": "auto"
+    },
     {
       "symbol": "CT",
       "name": "Concrete",
@@ -883,25 +897,12 @@
       "cutoff_as_of": "2026-11-27",
       "cutoff_method": "Alpha Daily Report (Binance Square), last published on final day 27 Nov 2026 - NOT the final cutoff (previous day 520,756)",
       "source": "verified-backfill"
-    },
-    {
-      "symbol": "LAB",
-      "name": "LAB",
-      "period": "Period 2",
-      "end": "2026-11-26T13:00:00Z",
-      "pool": 2570000,
-      "per_person": 1285,
-      "top_n": 2000,
-      "estimated_cutoff": null,
-      "cutoff_as_of": null,
-      "cutoff_method": null,
-      "source": "verified-backfill"
     }
   ],
   "watcher_status": {
     "announcement_check": "empty: no announcements returned (feed may be blocked)",
     "announcements_seen": 0,
     "new_added": 0,
-    "checked_at": "2026-12-16T12:50:24Z"
+    "checked_at": "2026-12-16T13:43:38Z"
   }
 }
