@@ -644,23 +644,19 @@
           "end": "2026-12-16T13:00:00Z",
           "label": "Period 2",
           "start": "2026-12-09T13:00:00Z",
-          "last_estimated_cutoff": 57.55,
-          "cutoff_as_of": "2026-12-16T03:59:30Z",
+          "last_estimated_cutoff": 57.97,
+          "cutoff_as_of": "2026-12-16T04:45:03Z",
           "cutoff_method": "Binance Alpha API volume (1h klines summed from period start) x 0.5 (buy share) / top_n; UPPER-BOUND estimate from public data, NOT the official Binance cutoff (CoinMarketCap fallback)",
-          "alpha_vol24h_usd": 29820.51,
+          "alpha_vol24h_usd": 31495.22,
           "cmc_vol24h_usd": null,
-          "est_buy_volume_usd": 115095.68,
+          "est_buy_volume_usd": 115933.08,
           "cutoff_source": "binance-alpha-api",
-          "round_alpha_volume_usd": 230191.35,
-          "alpha_price_usd": 0.01079124,
-          "alpha_trades24h": 814,
-          "alpha_price_change24h_pct": 15.253,
+          "round_alpha_volume_usd": 231866.17,
+          "alpha_price_usd": 0.01070415,
+          "alpha_trades24h": 879,
+          "alpha_price_change24h_pct": 14.116,
           "alpha_quote": "USDC",
           "hourly_vol": [
-            [
-              1797310799999,
-              83.95
-            ],
             [
               1797314399999,
               166.95
@@ -752,6 +748,10 @@
             [
               1797393599999,
               1510.87
+            ],
+            [
+              1797397199999,
+              1674.82
             ]
           ]
         }
@@ -765,7 +765,7 @@
     }
   ],
   "source": "Binance official announcements (checked every 5 minutes by GitHub Actions)",
-  "updated_at": "2026-12-16T03:59:30Z",
+  "updated_at": "2026-12-16T04:45:03Z",
   "history": [
     {
       "symbol": "CT",
@@ -902,6 +902,6 @@
     "announcement_check": "empty: no announcements returned (feed may be blocked)",
     "announcements_seen": 0,
     "new_added": 0,
-    "checked_at": "2026-12-16T03:59:30Z"
+    "checked_at": "2026-12-16T04:45:03Z"
   }
 }
