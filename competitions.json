@@ -766,7 +766,7 @@
     }
   ],
   "source": "Binance official announcements (checked every 5 minutes by GitHub Actions)",
-  "updated_at": "2026-12-17T10:08:57Z",
+  "updated_at": "2026-12-17T10:53:34Z",
   "history": [
     {
       "symbol": "XDP",
@@ -903,6 +903,6 @@
     "announcement_check": "empty: no announcements returned (feed may be blocked)",
     "announcements_seen": 0,
     "new_added": 0,
-    "checked_at": "2026-12-17T10:08:57Z"
+    "checked_at": "2026-12-17T10:53:34Z"
   }
 }
